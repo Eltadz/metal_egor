@@ -1,0 +1,9 @@
+# Служебные файлы Claude и редакторов
+.claude/
+.vscode/
+
+# Мусор Windows и OneDrive
+Thumbs.db
+desktop.ini
+*.tmp
+~$*

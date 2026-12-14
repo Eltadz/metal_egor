@@ -1,0 +1,289 @@
+<title>Механика-Про — вариант 2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&display=swap">
+<style>
+/* Вариант 2 «Чертёж»: лист кальки с миллиметровой сеткой, синие линии чертежа, красные размерные метки, услуги как спецификация, подвал как основная надпись по ГОСТ 2.104. Намеренно одна светлая тема. */
+:root{
+  --paper:#f4f6f8; --sheet:#ffffff; --grid:#dfe6ee; --ink:#14325c; --ink-soft:#5a7192; --dim:#c8362c; --line:#9fb2c8;
+  --sans:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{color:var(--ink);font:16px/1.6 var(--sans);
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px}
+a{color:inherit}
+:focus-visible{outline:2px dashed var(--dim);outline-offset:3px}
+.frame{max-width:1180px;margin:24px auto;background:var(--sheet);border:2px solid var(--ink);box-shadow:0 0 0 6px var(--sheet),0 0 0 7px var(--line);position:relative}
+.outer{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px}
+.in{padding-inline:clamp(18px,4vw,48px)}
+h1,h2,h3{margin:0;text-wrap:balance;font-weight:600;line-height:1.08}
+.mono{font-family:var(--mono)}
+.tag{font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+
+/* top bar */
+.bar{display:flex;align-items:center;flex-wrap:wrap;gap:12px 28px;border-bottom:1px solid var(--ink);padding-block:16px}
+.brand{font:600 20px var(--mono);letter-spacing:.04em;text-decoration:none}
+.brand small{display:block;font:400 11px var(--mono);color:var(--ink-soft);letter-spacing:.1em}
+.bar nav{display:flex;gap:22px;margin-left:auto;font-size:15px;flex-wrap:wrap}
+.bar nav a{text-decoration:none;border-bottom:1px solid transparent}
+.bar nav a:hover{border-color:var(--dim)}
+.btn{display:inline-block;font:600 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;cursor:pointer;padding:13px 20px;border:1.5px solid var(--ink);background:var(--ink);color:var(--sheet)}
+.btn:hover{background:var(--dim);border-color:var(--dim)}
+.btn.line{background:transparent;color:var(--ink)}
+.btn.line:hover{background:var(--ink);color:var(--sheet)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;padding-block:56px;border-bottom:1px solid var(--ink);align-items:center}
+.hero h1{font-size:clamp(40px,5.6vw,72px);margin:14px 0 20px}
+.hero h1 em{font-style:normal;color:var(--dim)}
+.hero p{max-width:52ch;color:var(--ink-soft);font-size:18px;margin:0 0 28px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.drawing{width:100%;height:auto;max-width:100%}
+.drawing text{font-family:var(--mono);font-size:11px;fill:var(--ink)}
+.drawing .dimt{fill:var(--dim)}
+.draw-anim path,.draw-anim circle{stroke-dasharray:1200;stroke-dashoffset:0;animation:draw 2.4s ease-out both}
+@keyframes draw{from{stroke-dashoffset:1200}to{stroke-dashoffset:0}}
+
+/* facts strip */
+.facts{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--ink)}
+.facts div{padding:20px clamp(18px,3vw,32px);border-right:1px solid var(--line)}
+.facts div:last-child{border-right:0}
+.facts b{display:block;font:600 28px var(--mono);font-variant-numeric:tabular-nums}
+.facts span{font-size:14px;color:var(--ink-soft)}
+
+section{padding-block:64px;border-bottom:1px solid var(--ink)}
+.sh{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:baseline;margin-bottom:32px}
+.sh .tag{grid-row:span 2;writing-mode:vertical-rl;transform:rotate(180deg);border-left:1px solid var(--line);padding-left:6px}
+.sh h2{font-size:clamp(30px,3.8vw,46px)}
+.sh p{margin:0;color:var(--ink-soft);max-width:60ch}
+
+/* spec table */
+.scroll{overflow-x:auto}
+.spec{width:100%;min-width:760px;border-collapse:collapse;border:1.5px solid var(--ink);font-size:15px}
+.spec th,.spec td{border:1px solid var(--line);padding:12px 14px;text-align:left;vertical-align:top}
+.spec th{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;border-bottom:1.5px solid var(--ink);background:var(--paper)}
+.spec td:first-child,.spec td.c{font-family:var(--mono);text-align:center;font-variant-numeric:tabular-nums}
+.spec td b{font-weight:600;font-size:17px}
+.spec td small{display:block;color:var(--ink-soft);font-size:14px}
+.spec tbody tr:hover td{background:#eef3f9}
+
+/* sectors */
+.sectors{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1.5px solid var(--ink)}
+.sector{padding:22px;border-right:1px solid var(--line);display:grid;gap:8px;align-content:start}
+.sector:last-child{border-right:0}
+.sector .mono{font-size:12px;color:var(--dim)}
+.sector h3{font-size:21px}
+.sector p{margin:0;font-size:15px;color:var(--ink-soft)}
+
+/* tolerance callout */
+.tol{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.tol ul{margin:0;padding:0;list-style:none;display:grid;gap:0;border-top:1px solid var(--line)}
+.tol li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tol li span:last-child{font-family:var(--mono);color:var(--dim);white-space:nowrap}
+
+/* form */
+.form-wrap{display:grid;grid-template-columns:1fr 1.25fr;gap:44px}
+form{border:1.5px solid var(--ink);display:grid;grid-template-columns:1fr 1fr}
+.cell{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 14px;display:grid;gap:4px;min-width:0}
+.cell:nth-child(2n){border-right:0}
+.cell.full{grid-column:1/-1;border-right:0}
+label{font:500 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+input,select,textarea{font:16px var(--sans);color:var(--ink);background:transparent;border:0;border-bottom:1px dashed var(--line);padding:6px 0;width:100%;border-radius:0}
+input:focus,select:focus,textarea:focus{outline:none;border-bottom-color:var(--dim)}
+textarea{resize:vertical;min-height:70px}
+.submit{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px}
+.submit small{color:var(--ink-soft);font-size:13px;max-width:40ch}
+#ok2{grid-column:1/-1;margin:0;padding:0 14px 14px;font:13px var(--mono);color:var(--dim)}
+.contacts{display:grid;gap:16px;margin-top:24px}
+.contacts div{display:grid;gap:2px}
+.contacts b{font:500 18px var(--mono)}
+
+/* title block (основная надпись) */
+.stamp-wrap{display:flex;justify-content:flex-end;padding:0}
+.stamp{border-collapse:collapse;font:12px var(--mono);width:100%;max-width:620px;border-left:2px solid var(--ink);border-top:2px solid var(--ink)}
+.stamp td{border:1px solid var(--ink);padding:5px 8px;height:28px}
+.stamp .big{font:600 18px var(--sans);text-align:center}
+.stamp .org{text-align:center;font-weight:600}
+.stamp .muted{color:var(--ink-soft)}
+
+@media (max-width:900px){
+  .hero,.tol,.form-wrap{grid-template-columns:1fr}
+  .facts{grid-template-columns:1fr 1fr}
+  .facts div:nth-child(2){border-right:0}
+  .facts div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .sectors{grid-template-columns:1fr 1fr}
+  .sector:nth-child(2){border-right:0}
+  .sector:nth-child(-n+2){border-bottom:1px solid var(--line)}
+}
+@media (max-width:560px){
+  .frame{margin:8px auto;box-shadow:none}
+  .sectors,form{grid-template-columns:1fr}
+  .sector{border-right:0;border-bottom:1px solid var(--line)}
+  .cell{border-right:0}
+  .bar nav{margin-left:0}
+  .sh .tag{display:none}
+  .sh{grid-template-columns:1fr}
+  .stamp{font-size:10.5px}
+  .stamp .hide-sm{display:none}
+}
+@media (prefers-reduced-motion:reduce){.draw-anim path,.draw-anim circle{animation:none}}
+</style>
+
+<div class="outer">
+<div class="frame">
+  <div class="in bar">
+    <a class="brand" href="#">МЕХАНИКА-ПРО<small>ЦЕХ МЕХАНООБРАБОТКИ</small></a>
+    <nav>
+      <a href="#spec">Услуги</a>
+      <a href="#sectors">Отрасли</a>
+      <a href="#tol">Точность</a>
+      <a href="#contact">Контакты</a>
+    </nav>
+    <a class="btn" href="#contact">Отправить КД</a>
+  </div>
+
+  <div class="in hero">
+    <div>
+      <span class="tag">Изготовление деталей по чертежам заказчика</span>
+      <h1>Детали точно <em>по чертежу</em>, от 1 штуки</h1>
+      <p>Токарная и фрезерная обработка на станках с ЧПУ, лазерная резка, гибка и сварка. Читаем КД по ЕСКД, поможем выпустить чертёж по образцу или эскизу.</p>
+      <div class="cta">
+        <a class="btn" href="#contact">Рассчитать по чертежу</a>
+        <a class="btn line" href="#spec">Перечень работ</a>
+      </div>
+    </div>
+    <svg class="drawing draw-anim" viewBox="0 0 460 340" fill="none" role="img" aria-label="Чертёж фланца с размерами">
+      <!-- center lines -->
+      <path d="M170 20V300M30 160H310" stroke="var(--ink-soft)" stroke-width="1" stroke-dasharray="14 4 2 4"/>
+      <!-- flange -->
+      <circle cx="170" cy="160" r="110" stroke="var(--ink)" stroke-width="2.2"/>
+      <circle cx="170" cy="160" r="44" stroke="var(--ink)" stroke-width="2.2"/>
+      <circle cx="170" cy="160" r="80" stroke="var(--ink-soft)" stroke-width="1" stroke-dasharray="14 4 2 4"/>
+      <circle cx="250" cy="160" r="11" stroke="var(--ink)" stroke-width="1.8"/>
+      <circle cx="90" cy="160" r="11" stroke="var(--ink)" stroke-width="1.8"/>
+      <circle cx="170" cy="80" r="11" stroke="var(--ink)" stroke-width="1.8"/>
+      <circle cx="170" cy="240" r="11" stroke="var(--ink)" stroke-width="1.8"/>
+      <!-- side view -->
+      <path d="M360 50H400V270H360Z" stroke="var(--ink)" stroke-width="2.2"/>
+      <path d="M360 116H400M360 204H400" stroke="var(--ink)" stroke-width="1" stroke-dasharray="6 4"/>
+      <path d="M380 30V290" stroke="var(--ink-soft)" stroke-width="1" stroke-dasharray="14 4 2 4"/>
+      <path d="M360 50L400 90M360 70L400 110M360 210L400 250M360 230L400 270" stroke="var(--line)" stroke-width="1"/>
+      <!-- dimensions -->
+      <path d="M60 300H280M60 292V308M280 292V308" stroke="var(--dim)" stroke-width="1"/>
+      <path d="M60 300l8-3v6zM280 300l-8-3v6z" fill="var(--dim)"/>
+      <text class="dimt" x="152" y="294">Ø220</text>
+      <path d="M360 300H400M360 292V308M400 292V308" stroke="var(--dim)" stroke-width="1"/>
+      <text class="dimt" x="368" y="320">20</text>
+      <path d="M214 160L262 112" stroke="var(--dim)" stroke-width="1"/>
+      <text class="dimt" x="262" y="106">Ø88 H7</text>
+      <text class="dimt" x="262" y="96" style="font-size:9px">4 отв. Ø22</text>
+      <text x="300" y="30">Ra 1,6</text>
+      <path d="M292 34l6 10 14-22" stroke="var(--ink)" stroke-width="1"/>
+    </svg>
+  </div>
+
+  <div class="facts">
+    <div><b>±0,01</b><span>мм на 5-осевой фрезеровке</span></div>
+    <div><b>IT6–IT7</b><span>квалитет точности валов</span></div>
+    <div><b>1–5000</b><span>шт. в одной партии</span></div>
+    <div><b>ISO 9001</b><span>система менеджмента качества</span></div>
+  </div>
+
+  <section class="in" id="spec">
+    <div class="sh">
+      <span class="tag">Лист 1</span>
+      <h2>Спецификация работ</h2>
+      <p>Что делаем, на каком оборудовании и в каких пределах. Нужен другой материал или размер — уточните у технолога.</p>
+    </div>
+    <div class="scroll">
+      <table class="spec">
+        <thead><tr><th style="width:56px">Поз.</th><th>Наименование</th><th>Оборудование</th><th>Предельные размеры</th><th style="width:110px">Срок, дн.</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><b>Токарная обработка</b><small>Валы, втулки, фланцы, резьбы</small></td><td>Токарные центры ЧПУ</td><td class="mono">Ø 3–500, L до 1500</td><td class="c">от 3</td></tr>
+          <tr><td>2</td><td><b>Фрезерная обработка</b><small>Корпусные детали, пресс-формы</small></td><td>3- и 5-осевые центры</td><td class="mono">1000×600×500</td><td class="c">от 5</td></tr>
+          <tr><td>3</td><td><b>Лазерная резка</b><small>Лист, труба, профиль</small></td><td>Волоконный лазер 6 кВт</td><td class="mono">3000×1500, t до 25</td><td class="c">от 1</td></tr>
+          <tr><td>4</td><td><b>Гибка листа</b><small>Корпуса, короба, кронштейны</small></td><td>Листогиб ЧПУ 220 т</td><td class="mono">L до 4000, t до 12</td><td class="c">от 2</td></tr>
+          <tr><td>5</td><td><b>Сварка</b><small>TIG, MIG/MAG, сварщики НАКС</small></td><td>Сварочные посты, позиционеры</td><td class="mono">масса до 3 т</td><td class="c">от 3</td></tr>
+          <tr><td>6</td><td><b>Термообработка и покрытия</b><small>Закалка, оксидирование, цинкование</small></td><td>Партнёрские линии</td><td class="mono">по ТЗ</td><td class="c">+3–5</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="in" id="sectors">
+    <div class="sh">
+      <span class="tag">Лист 2</span>
+      <h2>Для каких отраслей</h2>
+      <p>Типовые детали, которые мы делаем регулярно.</p>
+    </div>
+    <div class="sectors">
+      <div class="sector"><span class="mono">01 · Машиностроение</span><h3>Валы и шестерни</h3><p>Запчасти для ремонта станков и конвейеров, изготовление по образцу.</p></div>
+      <div class="sector"><span class="mono">02 · Нефтегаз</span><h3>Фланцы и переходники</h3><p>Нержавейка и 09Г2С, контроль сварных швов, паспорта.</p></div>
+      <div class="sector"><span class="mono">03 · Пищепром</span><h3>Узлы из AISI 304</h3><p>Ёмкости, рамы, бункеры, шлифовка швов.</p></div>
+      <div class="sector"><span class="mono">04 · Приборостроение</span><h3>Корпуса и панели</h3><p>Фрезеровка алюминия, анодирование, лазерная маркировка.</p></div>
+    </div>
+  </section>
+
+  <section class="in tol" id="tol">
+    <div>
+      <div class="sh" style="margin-bottom:16px">
+        <span class="tag">Лист 3</span>
+        <h2>Точность и контроль</h2>
+        <p>Каждую партию проверяет ОТК. На ответственные детали выдаём протокол измерений.</p>
+      </div>
+    </div>
+    <ul>
+      <li><span>Позиционирование 5-осевого центра</span><span>±0,005 мм</span></li>
+      <li><span>Шероховатость после чистовой обработки</span><span>Ra 0,8</span></li>
+      <li><span>Допуск на размер при лазерной резке</span><span>±0,05 мм</span></li>
+      <li><span>Отклонение угла гибки</span><span>±0,3°</span></li>
+      <li><span>Измерительный инструмент</span><span>КИМ, поверка</span></li>
+    </ul>
+  </section>
+
+  <section class="in form-wrap" id="contact">
+    <div>
+      <div class="sh" style="margin-bottom:8px">
+        <span class="tag">Лист 4</span>
+        <h2>Заявка на расчёт</h2>
+        <p>Приложите чертёж или фото детали. Технолог ответит в течение рабочего дня.</p>
+      </div>
+      <div class="contacts">
+        <div><span class="tag">Телефон</span><b>+7 (812) 000-00-00</b></div>
+        <div><span class="tag">Почта</span><b>zakaz@example.ru</b></div>
+        <div><span class="tag">Адрес</span><span>Санкт-Петербург, Промзона «Парнас», 3-й Верхний пер., 1</span></div>
+      </div>
+    </div>
+    <form id="f2" novalidate>
+      <div class="cell"><label for="n2">Заказчик</label><input id="n2" placeholder="Организация или ФИО" required></div>
+      <div class="cell"><label for="p2">Телефон</label><input id="p2" type="tel" placeholder="+7" required></div>
+      <div class="cell"><label for="m2">Материал</label><select id="m2"><option>Сталь 45</option><option>Ст3</option><option>40Х</option><option>09Г2С</option><option>AISI 304</option><option>Д16Т</option><option>АМг6</option><option>Другой</option></select></div>
+      <div class="cell"><label for="q2">Количество, шт.</label><input id="q2" type="number" min="1" value="10"></div>
+      <div class="cell full"><label for="file2">Чертёж / модель</label><input id="file2" type="file" accept=".pdf,.dwg,.dxf,.step,.stp,.igs,.jpg,.png"></div>
+      <div class="cell full"><label for="c2">Технические требования</label><textarea id="c2" placeholder="Допуски, покрытие, термообработка, срок"></textarea></div>
+      <div class="submit"><small>Отправляя заявку, вы соглашаетесь с политикой обработки персональных данных.</small><button class="btn" type="submit">Отправить заявку</button></div>
+      <p id="ok2" hidden>Демо-шаблон: заявка проверена. Подключите отправку на ваш сервер или почту.</p>
+    </form>
+  </section>
+
+  <div class="stamp-wrap">
+    <table class="stamp" aria-label="Основная надпись">
+      <tr><td class="muted hide-sm">Изм.</td><td class="muted hide-sm">Лист</td><td class="muted">Разраб.</td><td>Механика-Про</td><td class="big" colspan="3" rowspan="2">Сайт компании</td></tr>
+      <tr><td class="hide-sm"></td><td class="hide-sm"></td><td class="muted">Пров.</td><td>ОТК</td></tr>
+      <tr><td class="muted hide-sm">Лит.</td><td class="hide-sm">О</td><td class="muted">Масштаб</td><td>1:1</td><td class="muted">Лист 1</td><td class="muted">Листов 4</td><td class="org">© 2026</td></tr>
+    </table>
+  </div>
+</div>
+</div>
+
+<script>
+document.getElementById('f2').addEventListener('submit',e=>{
+  e.preventDefault();
+  const req=[...e.target.querySelectorAll('[required]')];
+  req.forEach(i=>i.style.borderBottomColor=i.value.trim()?'':'var(--dim)');
+  document.getElementById('ok2').hidden=!req.every(i=>i.value.trim());
+});
+</script>
