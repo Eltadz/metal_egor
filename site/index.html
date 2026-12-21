@@ -271,12 +271,12 @@ footer{background:var(--steel);color:var(--on-steel-muted);padding-block:44px;fo
 .other a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;border:1.5px solid var(--line-2);background:var(--surface);text-decoration:none;font-weight:700}
 .other a:hover{border-color:var(--accent)}
 
-.vid{display:grid;grid-template-columns:1fr minmax(0,340px);gap:48px;align-items:center}
-.vid video{width:100%;max-width:100%;aspect-ratio:9/16;border-radius:18px;background:#0b1626;box-shadow:0 30px 60px -30px rgba(15,31,51,.5)}
+.vid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:48px;align-items:center}
+.vid video{width:100%;max-width:100%;aspect-ratio:16/9;border-radius:18px;background:#0b1626;box-shadow:0 30px 60px -30px rgba(15,31,51,.5)}
 .vid ul{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:10px}
 .vid li{display:flex;gap:10px;font-weight:600}
 .vid li::before{content:"";flex:none;width:10px;height:10px;margin-top:8px;border-radius:2px;background:var(--accent)}
-@media (max-width:760px){.vid{grid-template-columns:1fr;gap:24px}.vid video{max-width:340px;justify-self:center}}
+@media (max-width:760px){.vid{grid-template-columns:1fr;gap:24px}.vid video{border-radius:14px}}
 .nav ul a,.nav .btn{white-space:nowrap}
 @media (min-width:1001px) and (max-width:1180px){.nav .tel{display:none}}
 .mbar{display:none}
@@ -342,7 +342,7 @@ footer{background:var(--steel);color:var(--on-steel-muted);padding-block:44px;fo
       <li><a href="#order">Контакты</a></li>
     </ul>
     <div class="right">
-      <div class="tel"><b>+7 (8452) 25-84-27</b><small>lotos-2010@list.ru</small></div>
+      <div class="tel"><b>+7 (937) 225-84-27</b><small>с 8:00 до 20:00</small></div>
       <a class="btn" href="#order">Оставить заявку</a>
       <button class="burger" id="burger" aria-label="Открыть меню" aria-expanded="false" aria-controls="mmenu">
         <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h16M3 11h16M3 16h16"/></svg>
@@ -357,7 +357,7 @@ footer{background:var(--steel);color:var(--on-steel-muted);padding-block:44px;fo
       <a class="item" href="#cases">Продукция <span>→</span></a>
       <a class="item" href="#faq">Вопросы <span>→</span></a>
       <a class="item" href="#order">Контакты <span>→</span></a>
-      <div class="cline" style="margin-top:18px"><span>Телефон</span><b>+7 (8452) 25-84-27</b></div>
+      <div class="cline" style="margin-top:18px"><span>Телефон, с 8:00 до 20:00</span><b>+7 (937) 225-84-27</b></div>
       <a class="btn" href="#order">Оставить заявку</a>
     </div>
   </div>
@@ -380,7 +380,7 @@ footer{background:var(--steel);color:var(--on-steel-muted);padding-block:44px;fo
       <div class="trust">
         <div><b>с 2010</b><span>года работаем</span></div>
         <div><b>от 1 шт.</b><span>до крупных серий</span></div>
-        <div><b>ЧПУ</b><span>станки из США и Германии</span></div>
+        <div><b>ЧПУ</b><span>фрезерные и токарные станки Haas</span></div>
       </div>
     </div>
 
@@ -388,7 +388,7 @@ footer{background:var(--steel);color:var(--on-steel-muted);padding-block:44px;fo
       <img src="img/radiator.jpg" alt="Фрезерованный корпус-радиатор и оребрённая плита" width="960" height="1280">
       <figcaption>
         <div><b>±0,005 мм</b><span>точность позиционирования</span></div>
-        <div><b>400 × 600 мм</b><span>зона фрезерования</span></div>
+        <div><b>400 × 500 мм</b><span>зона фрезерования</span></div>
         <div><b>Ø 44 мм</b><span>пруток на токарном автомате</span></div>
       </figcaption>
     </figure>
@@ -409,8 +409,8 @@ footer{background:var(--steel);color:var(--on-steel-muted);padding-block:44px;fo
       <div><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l11-6 11 6v13H3z"/><path d="M8 23v-8h12v8M8 19h12"/></svg><h3>Работаем с 2010 года</h3><p>Более 15 лет изготавливаем детали для предприятий Саратова и других регионов.</p></div>
       <div><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="18" height="22" rx="2"/><path d="M9 9h10M9 14h10M9 19h6"/></svg><h3>Любые партии</h3><p>От единичных деталей и прототипов до крупных серий. Прутковые податчики позволяют вести серийное производство.</p></div>
       <div><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2"><circle cx="14" cy="14" r="10"/><path d="M9 14l3.5 3.5L19 11"/></svg><h3>По чертежу, образцу или ТЗ</h3><p>Нет чертежа — снимем размеры с образца или изготовим деталь по техническому заданию.</p></div>
-      <div><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2"><circle cx="14" cy="15" r="10"/><path d="M14 9v6l4 3M11 2h6"/></svg><h3>Импортное оборудование</h3><p>Фрезерные центры Haas (США) и Knuth (Германия), точность позиционирования ±0,005 мм.</p></div>
-      <div><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h15v12H2zM17 11h5l4 4v4h-9"/><circle cx="7" cy="21" r="2.5"/><circle cx="21" cy="21" r="2.5"/></svg><h3>Полный цикл</h3><p>Механообработка, электроэрозия, гальванические покрытия и термообработка в одном месте.</p></div>
+      <div><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2"><circle cx="14" cy="15" r="10"/><path d="M14 9v6l4 3M11 2h6"/></svg><h3>Импортное оборудование</h3><p>Фрезерные центры и токарный автомат Haas (США), точность позиционирования ±0,005 мм.</p></div>
+      <div><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h15v12H2zM17 11h5l4 4v4h-9"/><circle cx="7" cy="21" r="2.5"/><circle cx="21" cy="21" r="2.5"/></svg><h3>Деталь под ключ</h3><p>Фрезеровка, токарка и шлифовка у нас. Эрозию, гальванику и термообработку организуем через партнёров.</p></div>
       <div><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2"><circle cx="14" cy="9" r="5"/><path d="M4 25c1-6 5-9 10-9s9 3 10 9"/></svg><h3>Работаем с предприятиями</h3><p>Работаем с НДС: договор, счёт и закрывающие документы. Среди заказчиков — НПП «ТАОН» и АО «Газаппарат».</p></div>
     </div>
   </div>
@@ -477,12 +477,12 @@ footer{background:var(--steel);color:var(--on-steel-muted);padding-block:44px;fo
       <p>Нажмите на услугу, чтобы открыть подробности, возможности и сроки.</p>
     </div>
     <div class="svc-list">
-      <button class="svc" data-svc="Фрезерная обработка"><span class="ico"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2h6v8h-6zM11 10v6l2 3 2-3v-6M3 23h20M6 19h14"/></svg></span><div><h3>Фрезерная обработка</h3><p>3 оси, зона до 400 × 600 мм, точность ±0,005 мм</p></div><div class="from">Подробнее<small>возможности</small></div></button>
+      <button class="svc" data-svc="Фрезерная обработка"><span class="ico"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2h6v8h-6zM11 10v6l2 3 2-3v-6M3 23h20M6 19h14"/></svg></span><div><h3>Фрезерная обработка</h3><p>3 оси, зона до 400 × 500 мм, точность ±0,005 мм</p></div><div class="from">Подробнее<small>возможности</small></div></button>
       <button class="svc" data-svc="Токарная обработка"><span class="ico"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13" cy="13" r="9"/><circle cx="13" cy="13" r="3"/></svg></span><div><h3>Токарная обработка</h3><p>Пруток до Ø 44 мм, детали до Ø 200 мм</p></div><div class="from">Подробнее<small>возможности</small></div></button>
       <button class="svc" data-svc="Лазерная резка"><span class="ico"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2v9M9 11h8l-4 6zM3 23h20"/></svg></span><div><h3>Лазерная резка</h3><p>Стол 1500 × 3000 мм, сталь до 22 мм</p></div><div class="from">Подробнее<small>возможности</small></div></button>
-      <button class="svc" data-svc="Гибка металла"><span class="ico"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h9l11-12"/></svg></span><div><h3>Гибка металла</h3><p>Пресс 160 т, длина гиба до 3200 мм</p></div><div class="from">Подробнее<small>возможности</small></div></button>
-      <button class="svc" data-svc="Электроэрозионная обработка"><span class="ico"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2L7 14h6l-2 10 8-13h-6z"/></svg></span><div><h3>Электроэрозионная обработка</h3><p>Сложный контур, закалённые материалы</p></div><div class="from">Подробнее<small>возможности</small></div></button>
-      <button class="svc" data-svc="Покрытия и термообработка"><span class="ico"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 3c4 5 7 8 7 12a7 7 0 0 1-14 0c0-4 3-7 7-12z"/></svg></span><div><h3>Покрытия и термообработка</h3><p>Гальванические покрытия, закалка, отпуск</p></div><div class="from">Подробнее<small>возможности</small></div></button>
+      <button class="svc" data-svc="Гибка металла"><span class="ico"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h9l11-12"/></svg></span><div><h3>Гибка металла</h3><p>Пресс с ЧПУ 160 т, длина гиба до 3200 мм</p></div><div class="from">Подробнее<small>возможности</small></div></button>
+      <button class="svc" data-svc="Шлифовка"><span class="ico"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13" cy="10" r="7"/><path d="M3 23h20M13 17v6"/></svg></span><div><h3>Шлифовка</h3><p>Плоское и круглое шлифование</p></div><div class="from">Подробнее<small>возможности</small></div></button>
+      <button class="svc" data-svc="Эрозия, покрытия, термообработка"><span class="ico"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2L7 14h6l-2 10 8-13h-6z"/></svg></span><div><h3>Эрозия, покрытия, термообработка</h3><p>Через проверенных партнёров</p></div><div class="from">Подробнее<small>возможности</small></div></button>
     </div>
     <p class="svc-note">Также выполняем универсальную токарную и фрезерную обработку.</p>
   </div>
@@ -492,16 +492,15 @@ footer{background:var(--steel);color:var(--on-steel-muted);padding-block:44px;fo
   <div class="wrap">
     <div class="head">
       <div><span class="kicker">Производство</span><h2>Оборудование</h2></div>
-      <p>Восемь станков: фрезерная и токарная обработка, лазерная резка, гибка и раскрой прутка.</p>
+      <p>Фрезерная и токарная обработка, лазерная резка, гибка и раскрой прутка.</p>
     </div>
     <div class="eq">
       <article><div class="ph"><img src="img/stanki/haas-vf1.jpg" alt="Haas VF-1" width="800" height="500" loading="lazy"></div><div class="body"><div><h3>Haas VF-1</h3><p class="kind">Фрезерный центр с ЧПУ, 3 оси</p></div><dl><div><dt>Зона обработки</dt><dd>400 × 500 мм</dd></div><div><dt>Точность</dt><dd>±0,005 мм</dd></div><div><dt>Магазин</dt><dd>20 инструментов</dd></div></dl></div></article>
       <article><div class="ph"><img src="img/stanki/haas-super-mini-mill.jpg" alt="Haas Super Mini Mill" width="800" height="500" loading="lazy"></div><div class="body"><div><h3>Haas Super Mini Mill</h3><p class="kind">Фрезерный центр с ЧПУ, 3 оси</p></div><dl><div><dt>Зона обработки</dt><dd>300 × 400 мм</dd></div><div><dt>Точность</dt><dd>±0,005 мм</dd></div><div><dt>Магазин</dt><dd>10 инструментов</dd></div></dl></div></article>
-      <article><div class="ph"><img src="img/stanki/knuth-vector-610.jpg" alt="Knuth Vector 610" width="800" height="500" loading="lazy"></div><div class="body"><div><h3>Knuth Vector 610</h3><p class="kind">Фрезерный центр с ЧПУ, 3 оси</p></div><dl><div><dt>Зона обработки</dt><dd>400 × 600 мм</dd></div><div><dt>Точность</dt><dd>±0,005 мм</dd></div><div><dt>Магазин</dt><dd>16 инструментов</dd></div></dl></div></article>
       <article><div class="ph"><img src="img/stanki/haas-sl10.jpg" alt="Haas SL-10" width="800" height="500" loading="lazy"></div><div class="body"><div><h3>Haas SL-10</h3><p class="kind">Токарный прутковый автомат с ЧПУ</p></div><dl><div><dt>Пруток</dt><dd>до Ø 44 мм</dd></div><div><dt>Диаметр обработки</dt><dd>до 200 мм</dd></div></dl></div></article>
       <article><div class="ph"><img src="img/stanki/polygim-mini-88.jpg" alt="Polygim Mini-88" width="800" height="500" loading="lazy"></div><div class="body"><div><h3>Polygim Mini-88</h3><p class="kind">Токарный прутковый автомат</p></div><dl><div><dt>Пруток</dt><dd>до Ø 26 мм</dd></div></dl></div></article>
       <article><div class="ph"><img src="img/stanki/laser-a3015.jpg" alt="Лазер TSP A3015" width="800" height="500" loading="lazy"></div><div class="body"><div><h3>Лазер TSP A3015</h3><p class="kind">Лазерная резка листа</p></div><dl><div><dt>Рабочий стол</dt><dd>1500 × 3000 мм</dd></div><div><dt>Сталь</dt><dd>до 22 мм</dd></div><div><dt>Мощность</dt><dd>6 кВт</dd></div></dl></div></article>
-      <article><div class="ph"><img src="img/stanki/ironmac-hpb-t.jpg" alt="IronMac HPB-T 160/3200" width="800" height="500" loading="lazy"></div><div class="body"><div><h3>IronMac HPB-T 160/3200</h3><p class="kind">Гидравлический листогибочный пресс</p></div><dl><div><dt>Длина гиба</dt><dd>до 3200 мм</dd></div><div><dt>Усилие</dt><dd>160 т</dd></div></dl></div></article>
+      <article><div class="ph"><img src="img/stanki/ironmac-hpb-t.jpg" alt="IronMac HPB-T 160/3200" width="800" height="500" loading="lazy"></div><div class="body"><div><h3>IronMac HPB-T 160/3200</h3><p class="kind">Листогибочный пресс с ЧПУ</p></div><dl><div><dt>Длина гиба</dt><dd>до 3200 мм</dd></div><div><dt>Усилие</dt><dd>160 т</dd></div></dl></div></article>
       <article><div class="ph"><img src="img/stanki/pilous-arg-240.jpg" alt="Pilous ARG 240 S.A." width="800" height="500" loading="lazy"></div><div class="body"><div><h3>Pilous ARG 240 S.A.</h3><p class="kind">Ленточнопильный станок, полуавтомат</p></div><dl><div><dt>Пруток</dt><dd>до Ø 240 мм</dd></div></dl></div></article>
     </div>
   </div>
@@ -512,8 +511,8 @@ footer{background:var(--steel);color:var(--on-steel-muted);padding-block:44px;fo
     <div>
       <span class="kicker">Наше производство</span>
       <h2 style="font-size:clamp(26px,3.4vw,42px)">Посмотрите на цех изнутри</h2>
-      <p style="color:var(--muted);margin:16px 0 0;max-width:52ch">Обрабатывающие центры и токарные станки с ЧПУ, листогибочный станок — всё оборудование работает в нашем цеху в Саратове.</p>
-      <ul><li>Фрезерные центры Haas и Knuth</li><li>Токарные автоматы Haas и Polygim с подачей прутка</li><li>Листогибочный пресс с длиной гиба 3200 мм</li></ul>
+      <p style="color:var(--muted);margin:16px 0 0;max-width:52ch">Листогибочный пресс, фрезерные центры и токарные автоматы с ЧПУ — всё оборудование работает в нашем цеху в Саратове.</p>
+      <ul><li>Фрезерные центры Haas VF-1 и Super Mini Mill</li><li>Токарные автоматы Haas и Polygim с подачей прутка</li><li>Листогибочный пресс с ЧПУ, длина гиба 3200 мм</li></ul>
     </div>
     <video src="video/ceh.mp4" controls playsinline preload="metadata" aria-label="Видео цеха ООО «ЛОТОС-2010»"></video>
   </div>
@@ -554,7 +553,8 @@ footer{background:var(--steel);color:var(--on-steel-muted);padding-block:44px;fo
       <div><span class="kicker">Заявка</span><h2 style="font-size:clamp(26px,3.4vw,42px)">Пришлите чертёж — назовём точную цену</h2></div>
       <p style="color:var(--muted);margin:0">Изучим задачу и пришлём расчёт стоимости и сроков. Если чертежа нет, пришлите фото образца или опишите деталь.</p>
       <div class="contact-card">
-        <div class="cline"><span>Телефон</span><div class="row"><b>+7 (8452) 25-84-27</b><button class="copy" data-copy="+7 (8452) 25-84-27">Скопировать</button></div></div>
+        <div class="cline"><span>Мобильный, с 8:00 до 20:00</span><div class="row"><b>+7 (937) 225-84-27</b><button class="copy" data-copy="+7 (937) 225-84-27">Скопировать</button></div></div>
+        <div class="cline"><span>Городской</span><div class="row"><b>+7 (8452) 25-84-27</b><button class="copy" data-copy="+7 (8452) 25-84-27">Скопировать</button></div></div>
         <div class="cline"><span>Почта для чертежей</span><div class="row"><b>lotos-2010@list.ru</b><button class="copy" data-copy="lotos-2010@list.ru">Скопировать</button></div></div>
         <div class="cline"><span>Адрес</span><b style="font-size:16px">г. Саратов, ул. им. Панфилова И.В., зд. 3В</b></div>
       </div>
@@ -570,7 +570,7 @@ footer{background:var(--steel);color:var(--on-steel-muted);padding-block:44px;fo
         <div class="grid2">
           <div class="fld"><label for="ocompany">Компания</label><input id="ocompany" autocomplete="organization" placeholder="ООО или ИП"></div>
           <div class="fld"><label for="osvc">Услуга</label>
-            <select id="osvc"><option>Фрезерная обработка</option><option>Токарная обработка</option><option>Лазерная резка</option><option>Гибка металла</option><option>Электроэрозионная обработка</option><option>Покрытия и термообработка</option><option>Несколько услуг</option></select></div>
+            <select id="osvc"><option>Фрезерная обработка</option><option>Токарная обработка</option><option>Лазерная резка</option><option>Гибка металла</option><option>Шлифовка</option><option>Эрозия, покрытия, термообработка</option><option>Несколько услуг</option></select></div>
         </div>
         <div class="fld"><span class="lbl">Чертёж</span>
           <label class="drop" id="drop" for="ofile">
@@ -598,7 +598,7 @@ footer{background:var(--steel);color:var(--on-steel-muted);padding-block:44px;fo
     <details open><summary>В каком формате присылать чертежи?</summary><p>Подойдут DWG, DXF, STEP, PDF или фото эскиза с размерами.</p></details>
     <details><summary>Можно изготовить деталь без чертежа?</summary><p>Да, по образцу или техническому заданию.</p></details>
     <details><summary>Делаете единичные детали?</summary><p>Да, работаем от единичных деталей до крупных серий.</p></details>
-    <details><summary>Какие операции выполняете кроме механообработки?</summary><p>Электроэрозионную обработку, гальванические покрытия и термообработку.</p></details>
+    <details><summary>Какие операции выполняете кроме механообработки?</summary><p>Шлифовку плоскую и круглую, универсальную токарную и фрезерную обработку. Электроэрозию, гальванику и термообработку — через партнёров.</p></details>
     <details><summary>Работаете с другими регионами?</summary><p>Да. Пришлите чертёж через сайт или на почту, а способ доставки согласуем при расчёте.</p></details>
     <details><summary>Работаете с юридическими лицами?</summary><p>Да, по договору со всеми закрывающими документами.</p></details>
   </div>
@@ -611,7 +611,7 @@ footer{background:var(--steel);color:var(--on-steel-muted);padding-block:44px;fo
   <div class="wrap">
     <div class="foot">
       <div><b>ООО «ЛОТОС-2010»</b><p>ИНН 6453108405 · КПП 645301001<br>ОГРН 1106453000180<br>410033, г. Саратов, ул. им. Панфилова И.В., зд. 3В, офис 0.1</p></div>
-      <div><b>Контакты</b><p>+7 (8452) 25-84-27<br>lotos-2010@list.ru</p></div>
+      <div><b>Контакты</b><p>+7 (937) 225-84-27<br>+7 (8452) 25-84-27<br>lotos-2010@list.ru<br>с 8:00 до 20:00</p></div>
       <div><b>Производство</b><p>Металлообработка на станках с ЧПУ<br>с 2010 года</p></div>
     </div>
     <div class="foot-bottom"><span>© 2010–2026 ООО «ЛОТОС-2010»</span><span>Политика обработки персональных данных</span></div>
@@ -619,7 +619,7 @@ footer{background:var(--steel);color:var(--on-steel-muted);padding-block:44px;fo
 </footer>
 
 <div class="mbar">
-  <a class="btn sec" href="tel:+78452258427">
+  <a class="btn sec" href="tel:+79372258427">
     <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2h3l1.5 4-2 1.2a9 9 0 0 0 5.3 5.3L12 10.5l4 1.5v3a1.5 1.5 0 0 1-1.6 1.5A14 14 0 0 1 1.5 3.6 1.5 1.5 0 0 1 3 2z"/></svg>
     Позвонить</a>
   <a class="btn" href="#order">Отправить чертёж</a>
@@ -736,11 +736,11 @@ renderQuiz();
 /* ===== Страницы услуг (в макете — разделы по ссылке #адрес, на сайте — отдельные страницы) ===== */
 const SERVICES=[
  {slug:'frezernaya-obrabotka',name:'Фрезерная обработка',gen:'фрезерную обработку',h1:'Фрезерная обработка металла на ЧПУ в Саратове',
-  lead:'Фрезеруем корпусные детали, плиты, кронштейны и детали сложной формы на 3-осевых обрабатывающих центрах производства США и Германии.',
-  facts:[['Зона обработки','до 400 × 600 мм'],['Точность позиционирования','±0,005 мм'],['Партии','от 1 шт. до серии'],['Исходные данные','чертёж, образец, ТЗ']],
+  lead:'Фрезеруем корпусные детали, плиты, кронштейны и детали сложной формы на 3-осевых обрабатывающих центрах Haas.',
+  facts:[['Зона обработки','до 400 × 500 мм'],['Точность позиционирования','±0,005 мм'],['Партии','от 1 шт. до серии'],['Исходные данные','чертёж, образец, ТЗ']],
   tKicker:'Возможности',tTitle:'Станки и возможности',tNote:'Стоимость считаем по чертежу: она зависит от материала, сложности и тиража.',
   cols:['Параметр','Значение'],
-  rows:[['Haas VF-1','зона 400 × 500 мм, магазин на 20 инструментов'],['Knuth Vector 610','зона 400 × 600 мм, магазин на 16 инструментов'],['Haas Super Mini Mill','зона 300 × 400 мм, магазин на 10 инструментов'],['Материалы','сталь, нержавейка, алюминий, латунь, бронза, пластики'],['Типы деталей','корпуса, плиты, крышки, кронштейны, фланцы'],['Операции','фрезерование плоскостей, пазов, карманов, сверление, резьба'],['Также','универсальная фрезерная обработка']],
+  rows:[['Haas VF-1','зона 400 × 500 мм, магазин на 20 инструментов'],['Haas Super Mini Mill','зона 300 × 400 мм, магазин на 10 инструментов'],['Материалы','сталь, нержавейка, алюминий, латунь, бронза, пластики'],['Типы деталей','корпуса, плиты, крышки, кронштейны, фланцы'],['Операции','фрезерование плоскостей, пазов, карманов, сверление, резьба'],['Также','универсальная фрезерная обработка']],
   feat:['Обработка по чертежам, образцам и ТЗ','Единичные детали и прототипы','Серийное производство','Обработка цветных металлов и пластиков','Гальванические покрытия после обработки','Термообработка деталей'],
   faq:[['Можно изготовить деталь без чертежа?','Да, по образцу или техническому заданию.'],['Делаете единичные детали?','Да, работаем от одной детали до крупных серий.'],['Какие материалы обрабатываете?','Сталь, нержавейку, алюминий, латунь, бронзу и конструкционные пластики.']]},
  {slug:'tokarnaya-obrabotka',name:'Токарная обработка',gen:'токарную обработку',h1:'Токарная обработка на станках с ЧПУ в Саратове',
@@ -759,30 +759,30 @@ const SERVICES=[
   rows:[['Станок','TSP A3015, 6 кВт'],['Рабочий стол','1500 × 3000 мм'],['Сталь','до 22 мм'],['Файлы','DXF, DWG, PDF'],['После резки','гибка, покрытие']],
   feat:['Резка по файлам DXF и DWG','Детали сложного контура','Раскрой листа с минимальным отходом','Гибка деталей после резки','Гальванические покрытия','Единичные детали и серии'],
   faq:[['Какой минимальный заказ?','Можно заказать одну деталь.'],['Какую толщину режете?','Сталь до 22 мм. Размер листа до 1500 × 3000 мм.'],['В каком формате нужен чертёж?','Лучше DXF или DWG в масштабе 1:1. Подойдёт и PDF с размерами.'],['Можно сразу согнуть деталь?','Да, после резки гнём детали на листогибочном прессе.']]},
- {slug:'gibka-metalla',name:'Гибка металла',gen:'гибку металла',h1:'Гибка листового металла в Саратове',
-  lead:'Гнём кронштейны, уголки, короба и корпусные детали на гидравлическом листогибочном прессе усилием 160 т. Длина гиба до 3200 мм.',
+ {slug:'gibka-metalla',name:'Гибка металла',gen:'гибку металла',h1:'Гибка листового металла на ЧПУ в Саратове',
+  lead:'Гнём кронштейны, уголки, короба и корпусные детали на листогибочном прессе с ЧПУ усилием 160 т. Длина гиба до 3200 мм.',
   facts:[['Длина гиба','до 3200 мм'],['Усилие','160 т'],['Партии','от 1 шт. до серии'],['Заготовки','своя лазерная резка']],
   tKicker:'Возможности',tTitle:'Что изготавливаем',tNote:'Стоимость зависит от толщины, длины гиба и количества гибов в детали.',
   cols:['Параметр','Значение'],
-  rows:[['Станок','IronMac HPB-T 160/3200'],['Длина гиба','до 3200 мм'],['Типы деталей','кронштейны, уголки, П-профили, короба, корпуса'],['Материалы','сталь, нержавейка, алюминий'],['Заготовки','лазерная резка на собственном оборудовании']],
+  rows:[['Станок','IronMac HPB-T 160/3200 с ЧПУ'],['Длина гиба','до 3200 мм'],['Типы деталей','кронштейны, уголки, П-профили, короба, корпуса'],['Материалы','сталь, нержавейка, алюминий'],['Заготовки','лазерная резка на собственном оборудовании']],
   feat:['Гибка по чертежу и образцу','Повторяемость угла в серии','Резка заготовок на своём лазере','Построение развёртки по эскизу','Гальванические покрытия','Единичные детали и серии'],
   faq:[['Какая максимальная длина детали?','Длина гиба до 3200 мм.'],['Делаете развёртку?','Да, построим развёртку по эскизу или чертежу.'],['Можно заказать резку и гибку вместе?','Да, заготовку вырежем на лазере и согнём на листогибе.']]},
- {slug:'elektroeroziya',name:'Электроэрозионная обработка',gen:'электроэрозионную обработку',h1:'Электроэрозионная обработка в Саратове',
-  lead:'Электроэрозионная обработка для деталей сложного контура и закалённых материалов, которые трудно обработать резанием.',
-  facts:[['Метод','электроэрозия'],['Материалы','токопроводящие, в т. ч. закалённые'],['Партии','от 1 шт.'],['Исходные данные','чертёж, ТЗ']],
-  tKicker:'Возможности',tTitle:'Когда нужна электроэрозия',tNote:'Стоимость считаем по чертежу.',
-  cols:['Задача','Решение'],
-  rows:[['Закалённая сталь','обработка без потери твёрдости'],['Узкие пазы и сложный контур','точная обработка без механической нагрузки'],['Твёрдые сплавы','обработка, недоступная фрезе'],['Оснастка и штампы','изготовление и ремонт']],
-  feat:['Детали сложного контура','Обработка закалённых материалов','Изготовление оснастки','Ремонт штампов','Совмещение с фрезерной и токарной обработкой','Термообработка'],
-  faq:[['Какие материалы можно обрабатывать?','Любые токопроводящие металлы и сплавы, в том числе закалённые.'],['Делаете единичные детали?','Да, от одной штуки.'],['Как узнать стоимость?','Пришлите чертёж, мы рассчитаем цену и срок.']]},
- {slug:'pokrytiya-termoobrabotka',name:'Покрытия и термообработка',gen:'покрытия и термообработку',h1:'Гальванические покрытия и термообработка в Саратове',
-  lead:'Завершаем изготовление детали: наносим гальванические покрытия и выполняем термообработку. Готовая деталь из одних рук.',
-  facts:[['Покрытия','гальванические'],['Термообработка','закалка, отпуск'],['Партии','от 1 шт. до серии'],['Вместе с','механообработкой']],
-  tKicker:'Возможности',tTitle:'Что выполняем',tNote:'Вид покрытия и режим термообработки подбираем по требованиям чертежа.',
+ {slug:'shlifovka',name:'Шлифовка',gen:'шлифовку',h1:'Плоское и круглое шлифование в Саратове',
+  lead:'Шлифуем плоскости и поверхности тел вращения, когда нужна точная посадка и чистая поверхность после фрезерной или токарной обработки.',
+  facts:[['Виды','плоское и круглое'],['Партии','от 1 шт. до серии'],['Исходные данные','чертёж, образец, ТЗ'],['Вместе с','фрезерной и токарной обработкой']],
+  tKicker:'Возможности',tTitle:'Что шлифуем',tNote:'Стоимость считаем по чертежу: она зависит от размеров, материала и требований к поверхности.',
+  cols:['Вид','Детали'],
+  rows:[['Плоское шлифование','плиты, пластины, корпусные детали, опорные поверхности'],['Круглое шлифование','валы, оси, втулки, посадочные места под подшипники'],['Также','универсальная токарная и фрезерная обработка']],
+  feat:['Шлифование после фрезерной и токарной обработки','Плоские и цилиндрические поверхности','Детали по чертежу и образцу','Единичные детали и серии','Детали своего производства и сторонние','Термообработка через партнёров'],
+  faq:[['Можно отшлифовать нашу деталь?','Да, пришлите чертёж или фото детали с размерами.'],['Шлифуете после термообработки?','Да, термообработку организуем через партнёров, а шлифуем у себя.'],['Как узнать стоимость?','Пришлите чертёж, мы рассчитаем цену и срок.']]},
+ {slug:'partnery',name:'Эрозия, покрытия, термообработка',gen:'эрозию, покрытия и термообработку',h1:'Электроэрозия, гальванические покрытия и термообработка',
+  lead:'Эти операции выполняем через проверенных партнёров. Вы заказываете деталь у нас и получаете её готовой: обработанной, покрытой и термообработанной.',
+  facts:[['Исполнение','через партнёров'],['Заказ и контроль','у нас'],['Партии','от 1 шт. до серии'],['Исходные данные','чертёж, ТЗ']],
+  tKicker:'Возможности',tTitle:'Что организуем',tNote:'Вид покрытия и режим термообработки подбираем по требованиям чертежа.',
   cols:['Операция','Назначение'],
-  rows:[['Гальванические покрытия','защита от коррозии, внешний вид'],['Закалка','повышение твёрдости и износостойкости'],['Отпуск','снятие внутренних напряжений'],['Комплекс','обработка + покрытие + термообработка']],
-  feat:['Гальванические покрытия деталей','Закалка и отпуск','Подбор покрытия по чертежу','Детали своего производства и сторонние','Единичные детали и серии','Полный цикл в одном месте'],
-  faq:[['Можно покрыть детали не вашего производства?','Да, уточните материал и требования к покрытию.'],['Какое покрытие выбрать?','Подскажем по условиям работы детали и требованиям чертежа.'],['Делаете термообработку после механообработки?','Да, выполняем полный цикл изготовления.']]}
+  rows:[['Электроэрозионная обработка','сложный контур, закалённые материалы'],['Гальванические покрытия','защита от коррозии, внешний вид'],['Закалка и отпуск','твёрдость, износостойкость, снятие напряжений']],
+  feat:['Один заказ вместо нескольких подрядчиков','Контроль сроков с нашей стороны','Подбор покрытия по чертежу','Механообработка до и после','Единичные детали и серии','Детали по чертежу и ТЗ'],
+  faq:[['Почему через партнёров?','У нас нет своих установок для эрозии, гальваники и термообработки. Работаем с проверенными подрядчиками и сами отвечаем за сроки.'],['Можно заказать только покрытие?','Уточните задачу: пришлите чертёж и требования к покрытию.'],['Как узнать стоимость?','Пришлите чертёж, мы рассчитаем цену и срок.']]}
 ];
 const HOME_TITLE=document.title;
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
