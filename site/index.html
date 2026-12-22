@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Лотос-2010</title>
+<link rel="icon" href="img/logo/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/logo/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap">
@@ -38,8 +40,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.12;letter-spac
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;background:var(--surface);border-bottom:1px solid var(--line)}
 .nav{display:flex;align-items:center;gap:28px;min-height:70px}
 .logo{font:700 18px var(--display);text-decoration:none;display:flex;align-items:center;gap:10px;flex:none;color:var(--steel)}
-.logo i{width:30px;height:30px;border-radius:8px;background:var(--steel);position:relative}
-.logo i::after{content:"";position:absolute;inset:8px;border-radius:50%;box-shadow:inset 0 0 0 3px var(--accent)}
+.logo img{display:block;margin:-4px 0 0}
 .nav ul{display:flex;gap:2px;list-style:none;margin:0;padding:0;font-weight:600;color:var(--muted)}
 .nav ul a{display:block;text-decoration:none;padding:8px 12px;border-radius:8px}
 .nav ul a:hover,.nav ul a.active{color:var(--ink);background:var(--surface-2)}
@@ -334,7 +335,7 @@ footer{background:var(--steel);color:var(--on-steel-muted);padding-block:44px;fo
 <body>
 <header>
   <div class="wrap nav">
-    <a class="logo" href="#top"><i></i>ЛОТОС-2010</a>
+    <a class="logo" href="#top"><img src="img/logo/znak.svg" alt="" width="44" height="44">ЛОТОС-2010</a>
     <ul id="navlinks">
       <li><a href="#services">Услуги</a></li>
       <li><a href="#equipment">Оборудование</a></li>
@@ -610,7 +611,7 @@ footer{background:var(--steel);color:var(--on-steel-muted);padding-block:44px;fo
 <footer>
   <div class="wrap">
     <div class="foot">
-      <div><b>ООО «ЛОТОС-2010»</b><p>ИНН 6453108405 · КПП 645301001<br>ОГРН 1106453000180<br>410033, г. Саратов, ул. им. Панфилова И.В., зд. 3В, офис 0.1</p></div>
+      <div><img src="img/logo/znak-na-temnom.svg" alt="" width="56" height="56" style="display:block;margin:0 0 10px -4px"><b>ООО «ЛОТОС-2010»</b><p>ИНН 6453108405 · КПП 645301001<br>ОГРН 1106453000180<br>410033, г. Саратов, ул. им. Панфилова И.В., зд. 3В, офис 0.1</p></div>
       <div><b>Контакты</b><p>+7 (937) 225-84-27<br>+7 (8452) 25-84-27<br>lotos-2010@list.ru<br>с 8:00 до 20:00</p></div>
       <div><b>Производство</b><p>Металлообработка на станках с ЧПУ<br>с 2010 года</p></div>
     </div>
