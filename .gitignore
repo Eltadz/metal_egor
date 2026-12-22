@@ -7,3 +7,7 @@ Thumbs.db
 desktop.ini
 *.tmp
 ~$*
+
+# Настройки и заявки: токен бота и данные клиентов
+private/config.php
+private/zayavki/

@@ -192,6 +192,11 @@ section{padding-block:88px}
 .drop small{display:block;color:var(--muted);font-weight:500;font-size:13px}
 .form .btn{width:100%;margin-top:6px}
 .legal{font-size:12.5px;color:var(--muted);margin:12px 0 0}
+.agree{display:flex;gap:12px;align-items:flex-start;margin:4px 0 14px;padding:6px 0;font-size:14.5px;line-height:1.45;cursor:pointer}
+.agree input{flex:none;width:22px;height:22px;min-height:0;margin:0;padding:0;accent-color:var(--accent);cursor:pointer}
+.agree input.bad{outline:2px solid var(--err);outline-offset:2px;border-radius:4px}
+.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.btn[disabled]{opacity:.7;cursor:progress;transform:none}
 .err{color:var(--err);font-size:13px;font-weight:600;margin-top:-6px;margin-bottom:10px}
 .done{text-align:center;padding:28px 8px;display:grid;gap:12px;justify-items:center}
 .done .check{width:64px;height:64px;border-radius:50%;background:#e3f5ea;display:grid;place-items:center;color:var(--ok)}
@@ -444,25 +449,29 @@ footer{background:var(--steel);color:var(--on-steel-muted);padding-block:44px;fo
       <div class="quiz-main">
         <div><div class="q-progress"><span id="qStep">Шаг 1 из 5</span><span id="qPct">0%</span></div><div class="q-bar"><i id="qBar"></i></div></div>
         <div id="qQuestion"><div class="q-title" id="qTitle"></div><div class="q-opts" id="qOpts"></div></div>
-        <form id="qContact" hidden novalidate>
+        <form id="qContact" action="zayavka.php" method="post" hidden novalidate>
+          <input type="hidden" name="type" value="quiz">
+          <div class="trap" aria-hidden="true"><label for="qhome">Оставьте пустым</label><input id="qhome" name="homepage" tabindex="-1" autocomplete="off"></div>
           <div class="q-title">Куда прислать предложение?</div>
           <div class="q-sum" id="qSum"></div>
           <div class="grid2">
-            <div class="fld"><label for="qname">Имя</label><input id="qname" autocomplete="name" placeholder="Иван"></div>
-            <div class="fld"><label for="qphone">Телефон *</label><input id="qphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (900) 000-00-00"></div>
+            <div class="fld"><label for="qname">Имя</label><input id="qname" name="name" maxlength="100" autocomplete="name" placeholder="Иван"></div>
+            <div class="fld"><label for="qphone">Телефон *</label><input id="qphone" name="phone" maxlength="40" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (900) 000-00-00"></div>
           </div>
-          <div class="err" id="qErr" hidden>Укажите телефон, чтобы мы могли связаться</div>
+          <div class="err" id="qErr" role="alert" hidden>Укажите телефон полностью, чтобы мы могли связаться</div>
           <div class="fld"><span class="lbl" id="qm-l">Как удобнее связаться</span>
             <div class="seg q-method" id="qMethod" role="group" aria-labelledby="qm-l">
               <button type="button" aria-pressed="true">Звонок</button><button type="button" aria-pressed="false">WhatsApp</button><button type="button" aria-pressed="false">Telegram</button>
             </div></div>
+          <label class="agree" for="qagree"><input type="checkbox" id="qagree" name="consent" value="1"><span>Даю <a href="soglasie.html" target="_blank">согласие на обработку персональных данных</a></span></label>
+          <div class="err formerr" role="alert" hidden></div>
           <button class="btn" type="submit">Получить предложение</button>
-          <p class="legal">Нажимая кнопку, вы соглашаетесь с политикой обработки персональных данных.</p>
+          <p class="legal">Зачем нужны данные и сколько мы их храним, написано в <a href="politika.html" target="_blank">политике обработки данных</a>.</p>
         </form>
         <div class="done" id="qDone" hidden>
           <div class="check"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15l6 6 10-12"/></svg></div>
-          <h3 id="qDoneTitle">Спасибо!</h3>
-          <p>Мы свяжемся с вами в ближайшее рабочее время.</p>
+          <h3 id="qDoneTitle" tabindex="-1">Спасибо!</h3>
+          <p><span id="qDoneNum"></span>Свяжемся с вами в ближайшее рабочее время, с 8:00 до 20:00.</p>
           <button class="btn sec" type="button" id="qAgain">Пройти заново</button>
         </div>
         <button class="q-back" type="button" id="qBack" hidden>← Назад</button>
@@ -562,31 +571,36 @@ footer{background:var(--steel);color:var(--on-steel-muted);padding-block:44px;fo
     </div>
 
     <div class="form" id="formBox">
-      <form id="orderForm" novalidate>
+      <form id="orderForm" action="zayavka.php" method="post" enctype="multipart/form-data" novalidate>
+        <input type="hidden" name="type" value="order">
+        <div class="trap" aria-hidden="true"><label for="ohome">Оставьте пустым</label><input id="ohome" name="homepage" tabindex="-1" autocomplete="off"></div>
         <div class="grid2">
-          <div class="fld"><label for="oname">Ваше имя</label><input id="oname" autocomplete="name" placeholder="Иван"></div>
-          <div class="fld"><label for="ophone">Телефон *</label><input id="ophone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (900) 000-00-00"></div>
+          <div class="fld"><label for="oname">Ваше имя</label><input id="oname" name="name" maxlength="100" autocomplete="name" placeholder="Иван"></div>
+          <div class="fld"><label for="ophone">Телефон *</label><input id="ophone" name="phone" maxlength="40" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (900) 000-00-00"></div>
         </div>
-        <div class="err" id="phoneErr" hidden>Укажите телефон, чтобы мы могли прислать расчёт</div>
+        <div class="err" id="phoneErr" role="alert" hidden>Укажите телефон полностью, чтобы мы могли прислать расчёт</div>
         <div class="grid2">
-          <div class="fld"><label for="ocompany">Компания</label><input id="ocompany" autocomplete="organization" placeholder="ООО или ИП"></div>
+          <div class="fld"><label for="ocompany">Компания</label><input id="ocompany" name="company" maxlength="150" autocomplete="organization" placeholder="ООО или ИП"></div>
           <div class="fld"><label for="osvc">Услуга</label>
-            <select id="osvc"><option>Фрезерная обработка</option><option>Токарная обработка</option><option>Лазерная резка</option><option>Гибка металла</option><option>Шлифовка</option><option>Эрозия, покрытия, термообработка</option><option>Несколько услуг</option></select></div>
+            <select id="osvc" name="service"><option>Фрезерная обработка</option><option>Токарная обработка</option><option>Лазерная резка</option><option>Гибка металла</option><option>Шлифовка</option><option>Эрозия, покрытия, термообработка</option><option>Несколько услуг</option></select></div>
         </div>
         <div class="fld"><span class="lbl">Чертёж</span>
           <label class="drop" id="drop" for="ofile">
             <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"><path d="M14 18V5M9 10l5-5 5 5M4 18v5h20v-5"/></svg>
-            <span><span class="t" id="fileName">Выберите или перетащите файл</span><small>DXF, DWG, STEP, PDF, JPG — до 20 МБ</small></span>
-            <input id="ofile" type="file" accept=".dxf,.dwg,.step,.stp,.pdf,.jpg,.jpeg,.png">
+            <span><span class="t" id="fileName">Выберите или перетащите файл</span><small>DXF, DWG, STEP, PDF, JPG или PNG, до 15 МБ</small></span>
+            <input id="ofile" name="file" type="file" accept=".dxf,.dwg,.step,.stp,.pdf,.jpg,.jpeg,.png">
           </label></div>
-        <div class="fld"><label for="omsg">Комментарий</label><textarea id="omsg" placeholder="Материал, толщина, сроки, нужна ли доставка"></textarea></div>
+        <div class="err" id="fileErr" role="alert" hidden></div>
+        <div class="fld"><label for="omsg">Комментарий</label><textarea id="omsg" name="comment" maxlength="3000" placeholder="Материал, толщина, сроки, нужна ли доставка"></textarea></div>
+        <label class="agree" for="oagree"><input type="checkbox" id="oagree" name="consent" value="1"><span>Даю <a href="soglasie.html" target="_blank">согласие на обработку персональных данных</a></span></label>
+        <div class="err formerr" role="alert" hidden></div>
         <button class="btn" type="submit">Отправить заявку</button>
-        <p class="legal">Нажимая кнопку, вы соглашаетесь с политикой обработки персональных данных.</p>
+        <p class="legal">Зачем нужны данные и сколько мы их храним, написано в <a href="politika.html" target="_blank">политике обработки данных</a>.</p>
       </form>
       <div class="done" id="done" hidden>
         <div class="check"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15l6 6 10-12"/></svg></div>
-        <h3 id="doneTitle">Заявка отправлена</h3>
-        <p>Менеджер свяжется с вами в ближайшее рабочее время.</p>
+        <h3 id="doneTitle" tabindex="-1">Заявка отправлена</h3>
+        <p><span id="doneNum"></span>Свяжемся с вами в ближайшее рабочее время, с 8:00 до 20:00.</p>
         <button class="btn sec" type="button" id="again">Отправить ещё одну</button>
       </div>
     </div>
@@ -615,7 +629,7 @@ footer{background:var(--steel);color:var(--on-steel-muted);padding-block:44px;fo
       <div><b>Контакты</b><p>+7 (937) 225-84-27<br>+7 (8452) 25-84-27<br>lotos-2010@list.ru<br>с 8:00 до 20:00</p></div>
       <div><b>Производство</b><p>Металлообработка на станках с ЧПУ<br>с 2010 года</p></div>
     </div>
-    <div class="foot-bottom"><span>© 2010–2026 ООО «ЛОТОС-2010»</span><span>Политика обработки персональных данных</span></div>
+    <div class="foot-bottom"><span>© 2010–2026 ООО «ЛОТОС-2010»</span><a href="politika.html">Политика обработки персональных данных</a></div>
   </div>
 </footer>
 
@@ -648,36 +662,86 @@ document.querySelectorAll('.svc').forEach(b=>b.addEventListener('click',()=>{
   const s=SERVICES.find(x=>x.name===b.dataset.svc); if(s) location.hash=s.slug;
 }));
 
-/* маска телефона */
-$('ophone').addEventListener('input',e=>{
-  let v=e.target.value.replace(/\D/g,'');
-  if(!v){e.target.value='';return}
+/* ===== Заявки: общее для обеих форм ===== */
+const LEAD_MB=15, LEAD_MAIL='lotos-2010@list.ru', LEAD_CALL='+7 (937) 225-84-27';
+
+/* Российский номер приводим к виду +7 (900) 000-00-00, номер другой страны не трогаем. */
+function maskPhone(el,err){el.addEventListener('input',()=>{
+  const raw=el.value.trim(); let v=raw.replace(/\D/g,'');
+  el.classList.remove('bad'); err.hidden=true;
+  if(!v){el.value=raw[0]==='+'?'+':'';return}
+  if(raw[0]==='+'&&!/^[78]/.test(v)){el.value='+'+v.slice(0,15);return}
   if(v[0]==='8')v='7'+v.slice(1); if(v[0]!=='7')v='7'+v; v=v.slice(0,11);
   const p=[v.slice(1,4),v.slice(4,7),v.slice(7,9),v.slice(9,11)];
-  e.target.value='+7'+(p[0]?' ('+p[0]:'')+(p[0].length===3?')':'')+(p[1]?' '+p[1]:'')+(p[2]?'-'+p[2]:'')+(p[3]?'-'+p[3]:'');
-  e.target.classList.remove('bad');$('phoneErr').hidden=true;
-});
+  el.value='+7'+(p[0]?' ('+p[0]:'')+(p[1]?') '+p[1]:'')+(p[2]?'-'+p[2]:'')+(p[3]?'-'+p[3]:'');
+})}
+function phoneOk(el){
+  const v=el.value.replace(/\D/g,'');
+  if(v.length===10&&v[0]==='9'){el.value='+7'+v;el.dispatchEvent(new Event('input'));return true}
+  return v[0]==='7'?v.length===11:v.length>=9&&v.length<=15;
+}
+const leadId=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');
+
+/* Проверяет форму, отправляет её и вызывает done(номер). Введённое не стирает, пока заявка не принята. */
+function sendLead(form,phone,phoneErr,extra,done){
+  const btn=form.querySelector('[type=submit]'), box=form.querySelector('.formerr'), agree=form.querySelector('[name=consent]');
+  const show=(text,field)=>{
+    if(field==='phone'){phone.classList.add('bad');phoneErr.textContent=text;phoneErr.hidden=false;phone.focus();return}
+    if(field==='consent'){agree.classList.add('bad');agree.focus()}
+    box.textContent=text;box.hidden=false;
+  };
+  box.hidden=true;agree.classList.remove('bad');
+  if(!phoneOk(phone)){show('Укажите телефон полностью, чтобы мы могли связаться','phone');return}
+  if(!agree.checked){show('Отметьте согласие на обработку данных: без него мы не можем принять заявку.','consent');return}
+  form.dataset.uid=form.dataset.uid||leadId();
+  const data=new FormData(form), label=btn.textContent;
+  data.set('uid',form.dataset.uid); extra.forEach(([k,v])=>data.append(k,v));
+  btn.disabled=true;btn.textContent='Отправляем…';
+  const x=new XMLHttpRequest();
+  x.open('POST',form.getAttribute('action'));x.setRequestHeader('Accept','application/json');x.timeout=180000;
+  x.upload.onprogress=e=>{if(e.lengthComputable&&e.total>500000)btn.textContent='Отправляем… '+Math.min(99,Math.round(e.loaded/e.total*100))+'%'};
+  x.onloadend=()=>{
+    btn.disabled=false;btn.textContent=label;
+    let a=null;try{a=JSON.parse(x.responseText)}catch(_){}
+    if(a&&a.ok){delete form.dataset.uid;done(a.number);return}
+    show(a&&a.error||'Заявка не отправилась. Проверьте интернет и попробуйте ещё раз или позвоните: '+LEAD_CALL+'.',a&&a.field);
+  };
+  x.send(data);
+}
+document.querySelectorAll('[name=consent]').forEach(c=>c.addEventListener('change',()=>{c.classList.remove('bad');c.form.querySelector('.formerr').hidden=true}));
 
 /* файл */
-const drop=$('drop'), fi=$('ofile');
-fi.addEventListener('change',()=>{$('fileName').textContent=fi.files[0]?fi.files[0].name:'Выберите или перетащите файл'});
+const drop=$('drop'), fi=$('ofile'), fileErr=$('fileErr');
+function pickFile(files){
+  const f=files[0], few=files.length>1?'Прикрепили первый файл. Остальные пришлите на '+LEAD_MAIL+'.':'';
+  let err='';
+  if(f&&!/\.(dxf|dwg|step|stp|pdf|jpe?g|png)$/i.test(f.name))err='Подходят файлы DXF, DWG, STEP, PDF, JPG и PNG.';
+  else if(f&&f.size>LEAD_MB*1048576)err='Файл больше '+LEAD_MB+' МБ. Отправьте заявку без него, а чертёж пришлите на '+LEAD_MAIL+'.';
+  if(err)fi.value='';
+  $('fileName').textContent=f&&!err?f.name:'Выберите или перетащите файл';
+  fileErr.textContent=err||few;fileErr.hidden=!(err||few);
+}
+fi.addEventListener('change',()=>pickFile(fi.files));
 ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
 ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
-drop.addEventListener('drop',e=>{if(e.dataTransfer.files.length){try{fi.files=e.dataTransfer.files}catch(_){}$('fileName').textContent=e.dataTransfer.files[0].name}});
+drop.addEventListener('drop',e=>{
+  const files=[...e.dataTransfer.files]; if(!files.length)return;
+  const one=new DataTransfer();one.items.add(files[0]);fi.files=one.files;pickFile(files);
+});
 
-/* отправка — демо, подключите свой обработчик */
+/* форма заявки */
+maskPhone($('ophone'),$('phoneErr'));
 $('orderForm').addEventListener('submit',e=>{
   e.preventDefault();
-  const ph=$('ophone'), ok=ph.value.replace(/\D/g,'').length===11;
-  ph.classList.toggle('bad',!ok); $('phoneErr').hidden=ok;
-  if(!ok){ph.focus();return}
-  const payload={name:$('oname').value.trim(),phone:ph.value,company:$('ocompany').value.trim(),service:$('osvc').value,comment:$('omsg').value.trim(),
-    file:fi.files[0]?.name||null};
-  console.log('Заявка (демо):',payload); // здесь отправка на сервер / CRM / Telegram
-  const n=payload.name; $('doneTitle').textContent=n?`Спасибо, ${n}!`:'Заявка отправлена';
-  $('orderForm').hidden=true; $('done').hidden=false;
+  sendLead($('orderForm'),$('ophone'),$('phoneErr'),[],number=>{
+    const n=$('oname').value.trim();
+    $('doneTitle').textContent=n?`Спасибо, ${n}!`:'Заявка отправлена';
+    $('doneNum').textContent=number?`Номер заявки: ${number}. `:'';
+    $('orderForm').hidden=true;$('done').hidden=false;
+    $('formBox').scrollIntoView({block:'center'});$('doneTitle').focus({preventScroll:true});
+  });
 });
-$('again').addEventListener('click',()=>{$('orderForm').reset();$('fileName').textContent='Выберите или перетащите файл';$('done').hidden=true;$('orderForm').hidden=false});
+$('again').addEventListener('click',()=>{$('orderForm').reset();pickFile([]);$('done').hidden=true;$('orderForm').hidden=false});
 
 /* копирование */
 document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{
@@ -713,23 +777,19 @@ function renderQuiz(){
 }
 $('qBack').onclick=()=>{if(qi>0){qi--;renderQuiz()}};
 $('qMethod').querySelectorAll('button').forEach(b=>b.onclick=()=>{qMethod=b.textContent;$('qMethod').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-function maskPhone(el,err){el.addEventListener('input',()=>{
-  let v=el.value.replace(/\D/g,''); if(!v){el.value='';return}
-  if(v[0]==='8')v='7'+v.slice(1); if(v[0]!=='7')v='7'+v; v=v.slice(0,11);
-  const p=[v.slice(1,4),v.slice(4,7),v.slice(7,9),v.slice(9,11)];
-  el.value='+7'+(p[0]?' ('+p[0]:'')+(p[0].length===3?')':'')+(p[1]?' '+p[1]:'')+(p[2]?'-'+p[2]:'')+(p[3]?'-'+p[3]:'');
-  el.classList.remove('bad'); err.hidden=true;
-})}
 maskPhone($('qphone'),$('qErr'));
 $('qContact').addEventListener('submit',e=>{
   e.preventDefault();
-  const ph=$('qphone'), ok=ph.value.replace(/\D/g,'').length===11;
-  ph.classList.toggle('bad',!ok); $('qErr').hidden=ok; if(!ok){ph.focus();return}
-  const payload={answers:Object.fromEntries(QUIZ.map((x,i)=>[x.q,qa[i]])),name:$('qname').value.trim(),phone:ph.value,contact:qMethod};
-  console.log('Квиз (демо):',payload); // здесь отправка на сервер / CRM / Telegram
-  const n=payload.name; $('qDoneTitle').textContent=n?`Спасибо, ${n}!`:'Спасибо!';
-  $('qContact').hidden=true; $('qBack').hidden=true; $('qDone').hidden=false;
-  $('qStep').textContent='Готово'; $('qPct').textContent='100%'; $('qBar').style.width='100%';
+  const extra=[['contact',qMethod]];
+  QUIZ.forEach((x,i)=>extra.push(['question[]',x.q],['answer[]',qa[i]||'']));
+  sendLead($('qContact'),$('qphone'),$('qErr'),extra,number=>{
+    const n=$('qname').value.trim();
+    $('qDoneTitle').textContent=n?`Спасибо, ${n}!`:'Спасибо!';
+    $('qDoneNum').textContent=number?`Номер заявки: ${number}. `:'';
+    $('qContact').hidden=true;$('qBack').hidden=true;$('qDone').hidden=false;
+    $('qStep').textContent='Готово';$('qPct').textContent='100%';$('qBar').style.width='100%';
+    $('qDoneTitle').focus();
+  });
 });
 $('qAgain').onclick=()=>{qi=0;qa=[];$('qContact').reset();$('qDone').hidden=true;renderQuiz()};
 renderQuiz();
