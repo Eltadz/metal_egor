@@ -11,3 +11,6 @@ desktop.ini
 # Настройки и заявки: токен бота и данные клиентов
 private/config.php
 private/zayavki/
+
+# Готовый архив для хостинга, собирается командой node tools/archive.mjs
+dist/
