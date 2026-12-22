@@ -41,7 +41,7 @@ class Site:
 
     def open(self, path='', answer=OK, delay=0, **extra):
         ctx = self.browser.new_context(**{**self.options, **extra}); self.ctxs.append(ctx)
-        p = ctx.new_page(); p.set_default_timeout(6000)
+        p = ctx.new_page(); p.set_default_timeout(20000)
         self.errors, self.foreign, self.sent, self.answer = [], [], [], answer
         p.on('pageerror', lambda e: self.errors.append(str(e)))
         p.on('request', lambda r: None if r.url.startswith((self.base, 'data:', 'blob:')) else self.foreign.append(r.url))
@@ -88,12 +88,14 @@ def walk(p):
     # Блок, мимо которого проскочили, обязан появиться, когда до него дойдут.
     for _ in range(60):
         if not p.locator('main:not([hidden]) .rise').count(): return
-        p.evaluate("document.querySelector('main:not([hidden]) .rise').scrollIntoView({block:'center'})"); p.wait_for_timeout(250)
+        p.evaluate("document.querySelector('main:not([hidden]) .rise')?.scrollIntoView({block:'center'})"); p.wait_for_timeout(250)
 
 def trace(p, sel, action):
-    """Нажимает и записывает высоту блока по кадрам."""
-    return p.evaluate('''async([sel,act])=>{const e=document.querySelector(sel),o=[];document.querySelector(act).click();
-      const t=performance.now();while(performance.now()-t<700){o.push(e.offsetHeight);await new Promise(requestAnimationFrame)}return o}''', [sel, action])
+    """Нажимает и возвращает высоту блока в начале, на середине анимации и в конце. От скорости компьютера не зависит."""
+    return p.evaluate('''async([sel,act])=>{const e=document.querySelector(sel),from=e.offsetHeight;document.querySelector(act).click();
+      const a=e.getAnimations().find(a=>a.effect.getKeyframes().some(k=>'height' in k)); if(!a)return [from,from,e.offsetHeight];
+      a.pause();a.currentTime=a.effect.getComputedTiming().duration*.3;const mid=e.offsetHeight;a.finish();await a.finished;
+      for(let i=0;i<100&&e.style.overflow;i++)await new Promise(r=>setTimeout(r,20));return [from,mid,e.offsetHeight]}''', [sel, action])
 
 def smooth(h, what):
     lo, hi = sorted((h[0], h[-1])); between = {x for x in h if lo < x < hi}

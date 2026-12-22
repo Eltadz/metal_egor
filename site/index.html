@@ -684,8 +684,8 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)'), EASE='cubic-bezier(.22
 /* Меняет высоту блока от from до текущей или до to. Прерывается новым нажатием без рывка. */
 function grow(el,from,to,end){
   el.style.overflow='hidden';
-  const a=el.grow=el.animate([{height:from+'px'},{height:to+'px'}],{duration:Math.min(480,260+Math.abs(to-from)*.4),easing:EASE});
-  a.onfinish=()=>{el.style.overflow='';el.grow=null;if(end)end()};
+  const a=el.grow=el.animate([{height:from+'px'},{height:to+'px'}],{duration:Math.min(480,260+Math.abs(to-from)*.4),easing:EASE,fill:'forwards'});
+  a.onfinish=()=>{if(end)end();a.cancel();el.style.overflow='';el.grow=null};
 }
 function stopGrow(el){if(el.grow){el.grow.cancel();el.grow=null;el.style.overflow=''}}
 /* Меняет содержимое блока, а высоту подтягивает плавно. */
