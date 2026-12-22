@@ -6,7 +6,7 @@
  */
 import { test, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import net from 'node:net';
 import http from 'node:http';
@@ -109,6 +109,7 @@ after(() => {
 
 beforeEach(() => {
   mails = []; notes = []; smtpMode = 'ok'; tgMode = 'ok'; log = '';
+  fs.rmSync(path.join(box, 'oshibki.log'), { force: true });
   fs.rmSync(store, { recursive: true, force: true });
   config();
 });
@@ -142,7 +143,8 @@ function parse(mail) {
 }
 const journal = () => fs.readdirSync(store).filter(f => f.endsWith('.jsonl')).flatMap(f => fs.readFileSync(path.join(store, f), 'utf8').trim().split('\n').map(l => JSON.parse(l)));
 const until = async (check, ms = 3000) => { for (let i = 0; i < ms / 50 && !check(); i++) await new Promise(r => setTimeout(r, 50)); };
-const clean = () => assert.doesNotMatch(log, /Warning|Notice|Deprecated|Fatal|Parse error|Uncaught/, log);
+const errors = () => { try { return fs.readFileSync(path.join(box, 'oshibki.log'), 'utf8'); } catch { return ''; } };
+const clean = () => { log += errors(); assert.doesNotMatch(log, /Warning|Notice|Deprecated|Fatal|Parse error|Uncaught/, log); };
 
 test('заявка без файла: письмо и уведомление без личных данных', async () => {
   const { status, json } = await send();
@@ -165,8 +167,8 @@ test('заявка без файла: письмо и уведомление б�
   await until(() => notes.length);
   assert.equal(notes[0].url, '/botTOKEN/sendMessage');
   assert.equal(notes[0].chat, '42');
-  assert.match(notes[0].text, /Новая заявка № 1/);
-  assert.doesNotMatch(notes[0].text, /Иван|937|Сталь/);
+  assert.match(notes[0].text, /^Новая заявка с сайта\n/);
+  assert.doesNotMatch(notes[0].text, /Иван|937|Сталь|№/);
   clean();
 });
 
@@ -215,7 +217,7 @@ test('посторонние файлы не принимаются', async () =
 test('телефоны', async () => {
   const cases = {
     '8 (8452) 25-84-27': '+7 (845) 225-84-27', '9372258427': '+7 (937) 225-84-27', '+9372258427': '+7 (937) 225-84-27',
-    '+375 29 123-45-67': '+375291234567', '+998901234567': '+998901234567',
+    '+375 29 123-45-67': '+375291234567', '+998901234567': '+998901234567', '+84 912 345 678': '+84912345678', '+86 138 0013 8000': '+8613800138000', '8452 25-84-27': '+7 (845) 225-84-27', '8937225842': null,
     '': null, '12345': null, '+7 937 225 84 2': null, '893722584277': null, '+12': null, 'телефон': null,
   };
   let i = 0;
@@ -243,12 +245,55 @@ test('опрос: ответы попадают в письмо', async () => {
   clean();
 });
 
-test('программа заполнила скрытое поле: никого не беспокоим, но запись оставляем', async () => {
-  const { status, json } = await send({ homepage: 'http://spam.test' });
-  assert.deepEqual([status, json], [200, { ok: true, number: null }]);
-  assert.equal((await send()).json.number, 1, 'номер спам не занимает');
-  assert.equal(mails.length, 1);
-  assert.equal(journal().filter(r => r.event === 'spam').length, 1);
+test('скрытое поле заполнено: письмо с пометкой, а поток спама не мешает людям', async () => {
+  const from = i => ({ headers: { 'X-Forwarded-For': `8.8.${i}.1` } });
+  for (let i = 0; i < 65; i++) assert.equal((await send({ homepage: 'http://spam.test' }, from(i))).status, 200);
+  assert.equal(mails.length, 5, 'не больше пяти писем о спаме в час');
+  assert.match(parse(mails[0]).header('Subject'), /^Похоже на спам\. Заявка № 1/);
+  assert.equal((await send({}, from(200))).json.number, 6, 'человек отправляет как обычно');
+  assert.equal(parse(mails[5]).header('Subject'), 'Заявка № 6: Фрезерная обработка');
+  await until(() => notes.length); assert.equal(notes.length, 1, 'о спаме в Telegram не пишем');
+});
+
+test('о заявке, которая не дошла, сообщает следующее письмо', async () => {
+  smtpMode = 'reject';
+  assert.equal((await send({ name: 'Пётр', phone: '+7 (927) 100-20-30' })).status, 502);
+  smtpMode = 'ok';
+  await send(); await send();
+  assert.match(parse(mails[0]).text, /до вас не дошли[\s\S]*Пётр, \+7 \(927\) 100-20-30 \(письмо не ушло\)/);
+  assert.ok(parse(mails[0]).html.includes('Пётр'));
+  assert.doesNotMatch(parse(mails[1]).text, /Пётр/, 'второй раз не повторяем');
+  const same = { headers: { 'X-Forwarded-For': '8.8.8.8' } };
+  for (let i = 0; i < 5; i++) await send({}, same);
+  assert.equal((await send({ name: 'Лишний' }, same)).status, 429);
+  await send({}, { headers: { 'X-Forwarded-For': '8.8.4.4' } });
+  assert.match(parse(mails.at(-1)).text, /Лишний, .*слишком много/);
+});
+
+test('настройки: адреса одной строкой, битый config.php не выдаёт пароль', async () => {
+  config("'mail_to' => 'a@example.test, b@example.test',");
+  assert.equal((await send()).json.ok, true);
+  assert.equal(mails[0].rcpt.length, 2);
+  fs.writeFileSync(path.join(box, 'config.php'), "<?php return ['smtp_password' => 'abc'hvost-parolya'];");
+  assert.equal((await send()).status, 500);
+  assert.match(errors(), /config\.php не читается/); assert.doesNotMatch(errors(), /hvost/);
+});
+
+test('длинное имя файла не делает длинных строк в письме', async () => {
+  await send({}, { file: { name: '漢'.repeat(150) + '.pdf', data: Buffer.from('%PDF') } });
+  assert.ok(Math.max(...mails[0].raw.split('\r\n').map(l => l.length)) < 998);
+  assert.ok(decode(parse(mails[0]).file.head).includes('漢'.repeat(100) + '.pdf'));
+});
+
+test('уборка по расписанию удаляет старое без новых заявок', async () => {
+  await send({}, { file: { name: 'a.pdf', data: Buffer.from('%PDF') } });
+  const old = new Date(Date.now() - 31 * 86400_000), files = path.join(store, 'files');
+  for (const f of [...fs.readdirSync(files).map(f => path.join(files, f)), ...fs.readdirSync(store).filter(f => f.endsWith('.jsonl')).map(f => path.join(store, f))]) fs.utimesSync(f, old, old);
+  const file = path.join(store, 'state.json'), state = JSON.parse(fs.readFileSync(file)); state.hits[0][0] -= 90000; fs.writeFileSync(file, JSON.stringify(state));
+  fs.copyFileSync(path.join(ROOT, 'private', 'ochistka.php'), path.join(box, 'ochistka.php'));
+  assert.equal(execFileSync(PHP, ['-d', 'extension_dir=' + path.join(path.dirname(PHP), 'ext'), '-d', 'extension=mbstring', path.join(box, 'ochistka.php')], { encoding: 'utf8' }), '');
+  assert.deepEqual([fs.readdirSync(files).length, fs.readdirSync(store).filter(f => f.endsWith('.jsonl')).length], [0, 0]);
+  const now = JSON.parse(fs.readFileSync(file)); assert.deepEqual([now.hits.length, now.number], [0, 1]);
 });
 
 test('повторная отправка той же заявки не создаёт вторую', async () => {
@@ -276,7 +321,8 @@ test('почта не работает: посетитель видит теле
   assert.match(json.error, /\+7 \(937\) 225-84-27/);
   assert.deepEqual(journal().map(r => r.event), ['new', 'mail_failed']);
   assert.equal(journal()[0].phone, '+79372258427');
-  assert.match(notes[0].text, /Заявка № 1 с сайта не ушла на почту/);
+  await until(() => notes.length);
+  assert.match(notes[0].text, /Заявка с сайта не ушла на почту/);
   assert.doesNotMatch(notes[0].text, /Иван|937/);
   smtpMode = 'ok';
   assert.equal((await send({ uid: 'b'.repeat(24) })).json.ok, true, 'повтор проходит');
@@ -289,9 +335,11 @@ test('ящик не пускает или пароль не вписан: пис
   assert.equal(mails.length, 1);
   assert.equal(mails[0].password, undefined, 'второе соединение уже без пароля');
   assert.equal(parse(mails[0]).header('Subject'), 'Заявка № 1: Фрезерная обработка');
+  log += errors();
   assert.match(log, /535 wrong password/);
+  assert.match(parse(mails[0]).text, /ушло запасным путём/);
   assert.ok(!log.includes(PASSWORD) && !log.includes(Buffer.from(PASSWORD).toString('base64')), 'пароль не попал в журнал ошибок');
-  smtpMode = 'ok'; log = '';
+  smtpMode = 'ok'; log = ''; fs.rmSync(path.join(box, 'oshibki.log'), { force: true });
   config(`'smtp_password' => '',`);
   const data = randomBytes(70_000);
   assert.equal((await send({}, { file: { name: 'a.pdf', data } })).json.ok, true);

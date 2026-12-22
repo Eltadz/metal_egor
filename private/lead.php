@@ -20,6 +20,8 @@ final class LeadError extends RuntimeException
 {
     /** @var string поле формы, рядом с которым показать ошибку */
     public $field;
+    /** @var string что сообщить в Telegram после ответа посетителю */
+    public $alert = '';
 
     public function __construct(string $message, int $status, string $field = '')
     {
@@ -31,6 +33,7 @@ final class LeadError extends RuntimeException
 function lead_run(string $private): void
 {
     ini_set('display_errors', '0');
+    lead_log_to($private);
     mb_internal_encoding('UTF-8');
     date_default_timezone_set('Europe/Saratov');
 
@@ -40,6 +43,9 @@ function lead_run(string $private): void
         $answer = lead_accept($cfg);
     } catch (LeadError $e) {
         lead_answer($e->getCode(), ['ok' => false, 'error' => $e->getMessage(), 'field' => $e->field]);
+        if ($e->alert !== '') {
+            lead_telegram($cfg, $e->alert);
+        }
 
         return;
     } catch (Throwable $e) {
@@ -57,6 +63,17 @@ function lead_run(string $private): void
     }
 }
 
+/** Ошибки пишем в свой файл: его видно в файловом менеджере рядом с настройками. */
+function lead_log_to(string $private): void
+{
+    $path = $private . '/oshibki.log';
+    if (is_file($path) && filesize($path) > 1024 * 1024) {
+        @unlink($path);
+    }
+    ini_set('log_errors', '1');
+    ini_set('error_log', $path);
+}
+
 function lead_log(Throwable $e): void
 {
     error_log('zayavka: ' . $e->getMessage() . ' (' . basename($e->getFile()) . ':' . $e->getLine() . ')');
@@ -68,7 +85,13 @@ function lead_config(string $private): array
     if (!is_file($file)) {
         throw new RuntimeException('нет файла настроек config.php');
     }
-    $cfg = (require $file) + [
+    try {
+        $own = require $file;
+    } catch (ParseError $e) {
+        // Текст ошибки не пишем: в нём может оказаться кусок пароля.
+        throw new RuntimeException('config.php не читается, проверьте кавычки в строке ' . $e->getLine());
+    }
+    $cfg = $own + [
         'mail_to' => [],
         'mail_from' => '',
         'mail_from_name' => 'Сайт',
@@ -83,7 +106,7 @@ function lead_config(string $private): array
         'keep_days' => 30,
         'store' => $private . '/zayavki',
     ];
-    $cfg['mail_to'] = array_values(array_filter((array) $cfg['mail_to']));
+    $cfg['mail_to'] = preg_split('/[\s,;]+/', implode(',', (array) $cfg['mail_to']), -1, PREG_SPLIT_NO_EMPTY);
     if (!$cfg['mail_to'] || $cfg['mail_from'] === '') {
         throw new RuntimeException('в config.php не заполнены mail_to или mail_from');
     }
@@ -109,7 +132,14 @@ function lead_accept(array $cfg): array
     $trap = $_POST['homepage'] ?? '';
     $isBot = !is_string($trap) || trim($trap) !== '';
 
-    $ticket = lead_ticket($cfg['store'], $lead['uid'], $isBot);
+    try {
+        $ticket = lead_ticket($cfg['store'], $lead['uid'], $isBot);
+    } catch (LeadError $e) {
+        if (!$isBot) {
+            lead_remember($cfg['store'], $lead, 'отказ: слишком много заявок подряд');
+        }
+        throw new LeadError('Слишком много заявок подряд. Попробуйте позже' . ($cfg['phone'] ? ' или позвоните: ' . $cfg['phone'] : '') . '.', 429);
+    }
     if ($ticket['repeat']) {
         return ['public' => ['ok' => true, 'number' => $ticket['number']], 'notify' => ''];
     }
@@ -119,23 +149,27 @@ function lead_accept(array $cfg): array
         $file = lead_keep_file($cfg['store'], $file, (string) $lead['number']);
     }
     lead_journal($cfg['store'], ['event' => $isBot ? 'spam' : 'new'] + $lead + ['file' => $file ? basename($file['path']) : '']);
-    if ($isBot) {
-        // Скрытое поле заполняют только программы. Отвечаем как обычно, но никого не беспокоим.
+    if ($lead['number'] === null) {
+        // Программы шлют спам потоком: письма о нём уже были, дальше только запись в журнал.
         return ['public' => ['ok' => true, 'number' => null], 'notify' => ''];
     }
 
-    $sent = lead_mail($cfg, $lead, $file);
+    $lead['spam'] = $isBot;
+    $missed = lead_missed($cfg['store'], $lead['uid']);
+    $sent = lead_mail($cfg, $lead, $file, $missed);
     lead_journal($cfg['store'], ['event' => $sent ? 'mail_ok' : 'mail_failed', 'number' => $lead['number']]);
     if (!$sent) {
         error_log('zayavka: письмо с заявкой № ' . $lead['number'] . ' не отправлено');
-        lead_telegram($cfg, 'Заявка № ' . $lead['number'] . ' с сайта не ушла на почту. Она сохранена на сервере в папке private/zayavki. Сообщите тому, кто ведёт сайт.');
-        throw new LeadError(lead_call_us($cfg), 502);
+        lead_remember($cfg['store'], $lead, 'письмо не ушло');
+        $error = new LeadError(lead_call_us($cfg), 502);
+        $error->alert = 'Заявка с сайта не ушла на почту. Она сохранена на сервере в папке private/zayavki. Сообщите тому, кто ведёт сайт.';
+        throw $error;
     }
-    lead_mark_done($cfg['store'], $lead['uid'], $lead['number']);
+    lead_mark_done($cfg['store'], $lead['uid'], $lead['number'], array_keys($missed));
 
     return [
         'public' => ['ok' => true, 'number' => $lead['number']],
-        'notify' => lead_telegram_text($cfg, $lead, $file),
+        'notify' => $isBot ? '' : lead_telegram_text($cfg, $lead, $file),
     ];
 }
 
@@ -165,7 +199,7 @@ function lead_check_origin(): void
 function lead_read(array $post): array
 {
     $lead = [
-        'uid' => preg_match('/^[a-f0-9]{16,64}$/', (string) (is_string($post['uid'] ?? null) ? $post['uid'] : '')) ? $post['uid'] : bin2hex(random_bytes(12)),
+        'uid' => preg_match('/^[a-f0-9]{16,64}$/D', (string) (is_string($post['uid'] ?? null) ? $post['uid'] : '')) ? $post['uid'] : bin2hex(random_bytes(12)),
         'type' => ($post['type'] ?? '') === 'quiz' ? 'quiz' : 'order',
         'name' => lead_text($post['name'] ?? '', 100),
         'phone' => lead_phone($post['phone'] ?? ''),
@@ -212,14 +246,16 @@ function lead_phone($value): string
 {
     $raw = lead_text($value, 40);
     $digits = (string) preg_replace('/\D+/', '', $raw);
-    if (strlen($digits) === 11 && $digits[0] === '8') {
+    $plus = strpos($raw, '+') === 0;
+    if (strlen($digits) === 11 && $digits[0] === '8' && (!$plus || $digits[1] === '9')) {
+        // С плюсом на 8 начинаются номера Китая, Кореи, Вьетнама: их не трогаем.
         $digits = '7' . substr($digits, 1);
-    } elseif (strlen($digits) === 10 && (strpos($raw, '+') !== 0 || $digits[0] === '9')) {
+    } elseif (strlen($digits) === 10 && !preg_match('/^[78]9/', $digits) && (!$plus || $digits[0] === '9')) {
         // Набрали без семёрки. С плюсом десять цифр на 9 бывает только у такого номера.
         $digits = '7' . $digits;
     }
     $isRussian = $digits !== '' && $digits[0] === '7';
-    if ($isRussian ? strlen($digits) !== 11 : (strpos($raw, '+') !== 0 || strlen($digits) < 9 || strlen($digits) > 15)) {
+    if ($isRussian ? strlen($digits) !== 11 : (!$plus || strlen($digits) < 9 || strlen($digits) > 15)) {
         throw new LeadError('Проверьте номер телефона: в нём не хватает цифр или есть лишние.', 422, 'phone');
     }
 
@@ -282,41 +318,76 @@ function lead_ticket(string $store, string $uid, bool $isBot): array
         return lead_state($store, function (array &$state) use ($uid, $isBot): array {
             $now = time();
             $state += ['number' => 0, 'salt' => bin2hex(random_bytes(16)), 'hits' => [], 'done' => []];
-            $state['hits'] = array_values(array_filter($state['hits'], fn($hit) => $hit[0] > $now - 86400));
-            $state['done'] = array_filter($state['done'], fn($done) => $done[1] > $now - 86400);
+            lead_forget($state);
             if (isset($state['done'][$uid])) {
                 return ['number' => $state['done'][$uid][0], 'repeat' => true];
             }
 
             $ip = lead_ip();
+            // По IPv6 один человек владеет целой подсетью, поэтому берём её начало.
+            $ip = strpos($ip, ':') === false ? $ip : substr((string) inet_pton($ip), 0, 8);
             $who = $ip === '' ? '' : substr(hash_hmac('sha256', $ip, $state['salt']), 0, 16);
             $mine = array_filter($state['hits'], fn($hit) => $who !== '' && $hit[1] === $who);
             $mineNow = array_filter($mine, fn($hit) => $hit[0] > $now - 600);
-            $allNow = array_filter($state['hits'], fn($hit) => $hit[0] > $now - 3600);
-            if (count($mineNow) >= 5 || count($mine) >= 30 || count($allNow) >= 60) {
-                throw new LeadError('Слишком много заявок подряд. Подождите 10 минут или позвоните нам.', 429);
+            // Спам считаем отдельно, чтобы он не закрыл форму для людей.
+            $sameKind = array_filter($state['hits'], fn($hit) => $hit[0] > $now - 3600 && ($hit[2] ?? false) === $isBot);
+            if (count($mineNow) >= 5 || count($mine) >= 30 || (!$isBot && count($sameKind) >= 60)) {
+                throw new LeadError('слишком часто', 429);
             }
-            $state['hits'][] = [$now, $who];
+            $state['hits'][] = [$now, $who, $isBot];
 
-            return ['number' => $isBot ? null : ++$state['number'], 'repeat' => false];
+            return ['number' => $isBot && count($sameKind) >= 5 ? null : ++$state['number'], 'repeat' => false];
         });
     } catch (LeadError $e) {
         throw $e;
     } catch (Throwable $e) {
         error_log('zayavka: ' . $e->getMessage());
 
-        return ['number' => $isBot ? null : date('dm-Hi'), 'repeat' => false];
+        return ['number' => date('dm-Hi'), 'repeat' => false];
     }
 }
 
-function lead_mark_done(string $store, string $uid, $number): void
+/** Убирает из состояния отметки старше суток. */
+function lead_forget(array &$state): void
+{
+    $edge = time() - 86400;
+    $state['hits'] = array_slice(array_values(array_filter($state['hits'] ?? [], fn($hit) => $hit[0] > $edge)), -2000);
+    $state['done'] = array_filter($state['done'] ?? [], fn($done) => $done[1] > $edge);
+}
+
+/** Заявка принята: повтор с тем же ключом второй не создаст, а сообщения о прежних сбоях больше не нужны. */
+function lead_mark_done(string $store, string $uid, $number, array $told): void
 {
     try {
-        lead_state($store, function (array &$state) use ($uid, $number): void {
+        lead_state($store, function (array &$state) use ($uid, $number, $told): void {
             $state['done'][$uid] = [$number, time()];
+            $state['missed'] = array_diff_key($state['missed'] ?? [], array_flip($told), [$uid => 1]);
         });
     } catch (Throwable $e) {
         error_log('zayavka: ' . $e->getMessage());
+    }
+}
+
+/** Запоминает заявку, о которой компания не узнала, чтобы сообщить о ней в следующем письме. */
+function lead_remember(string $store, array $lead, string $why): void
+{
+    try {
+        lead_state($store, function (array &$state) use ($lead, $why): void {
+            $line = date('d.m.Y H:i') . ', ' . ($lead['name'] ?: 'без имени') . ', ' . lead_phone_pretty($lead['phone']) . ' (' . $why . ')';
+            $state['missed'] = array_slice(($state['missed'] ?? []) + [$lead['uid'] => [$line, time()]], -30, null, true);
+        });
+    } catch (Throwable $e) {
+        error_log('zayavka: ' . $e->getMessage());
+    }
+}
+
+/** Заявки, о которых компания ещё не знает. Нынешняя сюда не входит. */
+function lead_missed(string $store, string $uid): array
+{
+    try {
+        return lead_state($store, fn(array &$state): array => array_diff_key($state['missed'] ?? [], [$uid => 1]));
+    } catch (Throwable $e) {
+        return [];
     }
 }
 
@@ -326,23 +397,25 @@ function lead_state(string $store, callable $change)
     if (!is_dir($store) && !@mkdir($store, 0700, true) && !is_dir($store)) {
         throw new RuntimeException('не создать папку для заявок');
     }
-    $handle = @fopen($store . '/state.json', 'c+');
-    if (!$handle || !flock($handle, LOCK_EX)) {
-        throw new RuntimeException('не открыть state.json');
+    $lock = @fopen($store . '/state.lock', 'c');
+    if (!$lock || !flock($lock, LOCK_EX)) {
+        throw new RuntimeException('не открыть state.lock');
     }
     try {
-        $state = json_decode((string) stream_get_contents($handle), true);
+        $path = $store . '/state.json';
+        $state = json_decode((string) @file_get_contents($path), true);
         $state = is_array($state) ? $state : [];
         $result = $change($state);
-        rewind($handle);
-        ftruncate($handle, 0);
-        fwrite($handle, (string) json_encode($state));
-        fflush($handle);
+        // Сначала пишем рядом, потом заменяем: обрыв или полный диск не испортят прежний файл.
+        $json = (string) json_encode($state);
+        if (@file_put_contents($path . '.new', $json) !== strlen($json) || !@rename($path . '.new', $path)) {
+            throw new RuntimeException('не записать state.json');
+        }
 
         return $result;
     } finally {
-        flock($handle, LOCK_UN);
-        fclose($handle);
+        flock($lock, LOCK_UN);
+        fclose($lock);
     }
 }
 
@@ -386,6 +459,12 @@ function lead_journal(string $store, array $row): void
 function lead_cleanup(string $store, int $days): void
 {
     $edge = time() - $days * 86400;
+    if (is_file($store . '/state.json')) {
+        lead_state($store, function (array &$state) use ($edge): void {
+            lead_forget($state);
+            $state['missed'] = array_filter($state['missed'] ?? [], fn($row) => $row[1] > $edge);
+        });
+    }
     foreach (glob($store . '/*.jsonl') ?: [] as $path) {
         if (filemtime($path) < $edge) {
             @unlink($path);
@@ -440,9 +519,13 @@ function lead_title(array $lead): string
  * Отправляет письмо через ящик на домене сайта: такие письма хостинг подписывает (DKIM),
  * и почта получателя им доверяет. Если ящик не отвечает, пробует обычную mail().
  */
-function lead_mail(array $cfg, array $lead, ?array $file): bool
+function lead_mail(array $cfg, array $lead, ?array $file, array $missed): bool
 {
-    [$subject, $headers, $body] = lead_message($cfg, $lead, $file);
+    $notes = $missed ? ['Эти заявки до вас не дошли, свяжитесь с людьми:'] : [];
+    foreach ($missed as $row) {
+        $notes[] = $row[0];
+    }
+    [$subject, $headers, $body] = lead_message($cfg, $lead, $file, $notes);
     $to = implode(', ', $cfg['mail_to']);
     if ($cfg['smtp_password'] !== '') {
         try {
@@ -456,6 +539,8 @@ function lead_mail(array $cfg, array $lead, ?array $file): bool
         } catch (Throwable $e) {
             lead_log($e);
         }
+        $notes[] = 'Это письмо ушло запасным путём и может попасть в спам: ящик ' . $cfg['mail_from'] . ' его не отправил. Сообщите тому, кто ведёт сайт.';
+        [$subject, $headers, $body] = lead_message($cfg, $lead, $file, $notes);
     }
 
     return @mail($to, $subject, $body, $headers, '-f' . $cfg['mail_from']);
@@ -505,6 +590,7 @@ function lead_smtp(array $cfg, string $head, string $body): void
     $send($head);
     $send($body);
     $send("\r\n.\r\n");
+    stream_set_timeout($socket, 120); // большой чертёж сервер проверяет долго
     $expect('250');
     @fwrite($socket, "QUIT\r\n");
     fclose($socket);
@@ -516,10 +602,10 @@ function lead_domain(array $cfg): string
 }
 
 /** Собирает письмо: тема, заголовки, тело с чертежом. */
-function lead_message(array $cfg, array $lead, ?array $file): array
+function lead_message(array $cfg, array $lead, ?array $file, array $notes = []): array
 {
     $title = lead_title($lead);
-    $isDoubtful = preg_match_all('~https?://|\[url~i', $lead['comment'] ?? '') >= 2;
+    $isDoubtful = !empty($lead['spam']) || preg_match_all('~https?://|\[url~i', $lead['comment'] ?? '') >= 2;
     $text = $title . "\n\n";
     $html = '';
     foreach (lead_rows($lead, $file) as [$label, $value]) {
@@ -532,10 +618,11 @@ function lead_message(array $cfg, array $lead, ?array $file): array
             . '</td><td style="padding:8px 0;vertical-align:top">' . $cell . '</td></tr>';
     }
     $when = 'Отправлена с сайта ' . date('d.m.Y в H:i') . ' по саратовскому времени. Согласие на обработку данных отмечено, редакция от ' . $lead['consent'] . '.';
-    $text .= "\n" . $when . "\n";
+    $text .= ($notes ? "\n" . implode("\n", $notes) . "\n" : '') . "\n" . $when . "\n";
     $html = '<!doctype html><html lang="ru"><body style="margin:0;padding:24px;font:16px/1.5 Arial,sans-serif;color:#0f1f33">'
         . '<h1 style="margin:0 0 12px;font-size:22px">' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</h1>'
         . '<table style="border-collapse:collapse;font-size:16px">' . $html . '</table>'
+        . ($notes ? '<p style="padding:12px 16px;background:#fff1e6">' . nl2br(htmlspecialchars(implode("\n", $notes), ENT_QUOTES, 'UTF-8')) . '</p>' : '')
         . '<p style="color:#5b6878;font-size:14px">' . $when . '</p></body></html>';
 
     $mixed = 'mixed-' . bin2hex(random_bytes(12));
@@ -547,8 +634,8 @@ function lead_message(array $cfg, array $lead, ?array $file): array
     $body .= "--$alt--\r\n\r\n";
     if ($file) {
         $name = lead_mime($file['name']);
-        $body .= "--$mixed\r\nContent-Type: application/octet-stream; name=\"$name\"\r\nContent-Transfer-Encoding: base64\r\n"
-            . "Content-Disposition: attachment; filename=\"$name\"; filename*=UTF-8''" . rawurlencode($file['name']) . "\r\n\r\n";
+        $body .= "--$mixed\r\nContent-Type: application/octet-stream;\r\n name=\"$name\"\r\nContent-Transfer-Encoding: base64\r\n"
+            . "Content-Disposition: attachment;\r\n filename=\"$name\";\r\n filename*=UTF-8''" . rawurlencode($file['name']) . "\r\n\r\n";
         // Читаем по частям, чтобы большой чертёж не занял всю память.
         $handle = fopen($file['path'], 'rb');
         if (!$handle) {
@@ -585,13 +672,13 @@ function lead_mime(string $text): string
         $words[] = '=?UTF-8?B?' . base64_encode($part) . '?=';
     }
 
-    return implode(' ', $words);
+    return implode("\r\n ", $words);
 }
 
 function lead_telegram_text(array $cfg, array $lead, ?array $file): string
 {
     $what = $lead['type'] === 'quiz' ? 'Опрос на сайте' : ($lead['service'] ?: 'Услуга не указана');
-    $text = 'Новая заявка № ' . $lead['number'] . " с сайта\n" . $what . ($file ? ', есть чертёж' : '');
+    $text = "Новая заявка с сайта\n" . $what . ($file ? ', есть чертёж' : '');
     if (!$cfg['tg_personal_data']) {
         return $text . "\nИмя и телефон в письме на " . implode(', ', $cfg['mail_to']);
     }
