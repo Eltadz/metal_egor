@@ -13,7 +13,7 @@ declare(strict_types=1);
 const LEAD_FILE_TYPES = ['dxf', 'dwg', 'step', 'stp', 'pdf', 'jpg', 'jpeg', 'png'];
 const LEAD_STORE_LIMIT = 500 * 1024 * 1024;
 // Дата текста в soglasie.html: по ней видно, с чем именно согласился человек.
-const LEAD_CONSENT = '23.12.2026';
+const LEAD_CONSENT = '26.12.2026';
 
 /** Ошибка, текст которой можно показать посетителю. */
 final class LeadError extends RuntimeException
@@ -95,7 +95,7 @@ function lead_config(string $private): array
         'mail_to' => [],
         'mail_from' => '',
         'mail_from_name' => 'Сайт',
-        'smtp' => 'ssl://smtp.timeweb.ru:465',
+        'smtp' => 'ssl://smtp.mail.ru:465',
         'smtp_password' => '',
         'tg_api' => 'https://api.telegram.org',
         'tg_token' => '',
@@ -741,6 +741,9 @@ function lead_answer(int $status, array $data): void
         ob_end_clean();
     }
     echo $answer;
+    if (function_exists('fastcgi_finish_request')) {
+        fastcgi_finish_request();
+    }
     flush();
 }
 
