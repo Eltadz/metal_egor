@@ -86,7 +86,12 @@ install_site() {
   [ -z "$busy" ] || { echo "Домен уже настроен здесь: $busy. Остановился, чтобы ничего не сломать."; exit 1; }
   [ -d /etc/nginx/sites-enabled ] || { echo "Нет папки /etc/nginx/sites-enabled, настройка здесь другая."; exit 1; }
 
-  apt-get update -q
+  # Ubuntu после установки сама перезапускает службы. На сервере работают чужие проекты, поэтому запрещаем.
+  export NEEDRESTART_SUSPEND=1 NEEDRESTART_MODE=l
+  apt-get update -q || echo "Список пакетов не обновился, беру пакеты из прежнего."
+  if apt-get install -s --no-install-recommends php-fpm php-cli php-mbstring php-curl unzip curl | grep -E '^(Remv|Inst [^ ]+ \[)'; then
+    echo "Установка PHP затронет уже стоящие программы (список выше). Остановился."; exit 1
+  fi
   DEBIAN_FRONTEND=noninteractive apt-get install -yq --no-install-recommends php-fpm php-cli php-mbstring php-curl unzip curl
   local v; v=$(php_version)
   "php$v" -m | grep -q mbstring || { echo "У PHP $v нет mbstring."; exit 1; }
@@ -128,11 +133,12 @@ CONF
   systemctl reload-or-restart "php$v-fpm"
 
   cat > /etc/cron.d/lotos2010 <<CONF
-17 * * * * lotos /usr/bin/php $DIR/private/ochistka.php >/dev/null 2>&1
+17 * * * * lotos /usr/bin/php $DIR/private/ochistka.php
 CONF
   chmod 644 /etc/cron.d/lotos2010
   write_nginx
 
+  sleep 2
   local code; code=$(curl -s -o /dev/null -w '%{http_code}' -H "Host: $MAIN" http://127.0.0.1/ || true)
   echo; echo "Сайт установлен, ответ сервера: $code (200 или 301 значит, что всё хорошо)."
   [ -f "$DIR/private/config.php" ] || echo "Дальше: bash ustanovka.sh pochta"

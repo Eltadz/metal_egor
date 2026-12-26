@@ -26,10 +26,10 @@
 
 1. DNS в Рег.ру: у обоих доменов серверы `ns1.reg.ru` и `ns2.reg.ru`, записи A `@` и `www` на `179.254.132.196`.
 2. Собрать архив: `node tools/archive.mjs`.
-3. Скопировать на сервер: `scp dist/lotos2010.zip server/ustanovka.sh root@179.254.132.196:/root/`
-4. На сервере: `bash /root/ustanovka.sh`. Повторный запуск обновляет сайт, пароль и заявки остаются.
-5. В ящике lotos-2010@list.ru создать пароль для внешних приложений, на сервере ввести его: `bash /root/ustanovka.sh pochta`
-6. Когда домены откроются: `bash /root/ustanovka.sh https`. Все адреса начнут вести на `https://lotos2010.ru`.
+3. Скопировать на сервер: `scp dist/lotos2010.zip server/ustanovka.sh root@179.254.132.196:/root/lotos2010/`
+4. На сервере: `bash /root/lotos2010/ustanovka.sh`. Повторный запуск обновляет сайт, пароль и заявки остаются.
+5. В ящике lotos-2010@list.ru создать пароль для внешних приложений, на сервере ввести его: `bash /root/lotos2010/ustanovka.sh pochta`
+6. Когда домены откроются: `bash /root/lotos2010/ustanovka.sh https`. Все адреса начнут вести на `https://lotos2010.ru`.
 7. Отправить с сайта две проверочные заявки: с чертежом и через опрос.
 
 На сервере сайт лежит в `/var/www/lotos2010`, старые заявки раз в час удаляет задача `/etc/cron.d/lotos2010`.
