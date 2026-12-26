@@ -4,6 +4,7 @@
 #   bash ustanovka.sh           поставить или обновить сайт
 #   bash ustanovka.sh pochta    ввести пароль для отправки заявок
 #   bash ustanovka.sh https     выпустить сертификат и включить HTTPS, когда домены уже ведут на сервер
+#   bash ustanovka.sh zhdat     дождаться доменов и включить HTTPS самому
 #
 # Трогает только своё: /var/www/lotos2010, пользователя lotos, файлы lotos2010 в nginx, php-fpm и cron.
 set -Eeuo pipefail
@@ -183,15 +184,27 @@ enable_https() {
 
   command -v certbot >/dev/null || DEBIAN_FRONTEND=noninteractive apt-get install -yq certbot
   local list=(); for n in $NAMES; do list+=(-d "$n"); done
-  # Условия Let's Encrypt и почту для уведомлений certbot спросит сам.
+  # На сервере уже есть учётная запись Let's Encrypt: берём ту, на которой больше всего сайтов.
+  # Если её нет, условия и почту для уведомлений certbot спросит сам.
+  local acc; acc=$(sed -n 's/^account = //p' /etc/letsencrypt/renewal/*.conf 2>&1 | sort | uniq -c | sort -rn | awk 'length($2)==32{print $2; exit}')
+  [ -z "$acc" ] || list+=(--account "$acc" --non-interactive)
   certbot certonly --webroot -w "$DIR/public_html" --cert-name lotos2010 "${list[@]}" --deploy-hook "systemctl reload nginx"
   write_nginx
   echo "HTTPS включён: https://$MAIN"
+}
+
+# Ждёт, пока домены откроются, включает HTTPS и убирает себя. Не дольше двух суток.
+wait_https() {
+  systemd-run --unit=lotos2010-https --description="ЛОТОС-2010: ждём домены и включаем HTTPS" \
+    --property=RuntimeMaxSec=172800 --collect \
+    /bin/bash -c "until /bin/bash '$HERE/ustanovka.sh' https; do sleep 600; done"
+  echo "Жду домены. Смотреть: journalctl -u lotos2010-https"
 }
 
 case "${1:-}" in
   "") install_site ;;
   pochta) set_mail ;;
   https) enable_https ;;
+  zhdat) wait_https ;;
   *) echo "Не знаю команду «$1»."; exit 1 ;;
 esac
