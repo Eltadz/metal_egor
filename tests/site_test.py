@@ -27,6 +27,10 @@ def test(fn): TESTS.append(fn); return fn
 class Quiet(http.server.SimpleHTTPRequestHandler):
     extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, '.woff2': 'font/woff2'}
     def log_message(self, *a): pass
+    def do_GET(self):  # главная с включёнными формами; /index.html отдаётся как есть
+        if self.path != '/': return super().do_GET()
+        data = (ROOT / 'index.html').read_text('utf-8').replace('<body class="bez-form">', '<body>').encode()
+        self.send_response(200); self.send_header('Content-Type', 'text/html; charset=utf-8'); self.send_header('Content-Length', str(len(data))); self.end_headers(); self.wfile.write(data)
 
 
 class Server(http.server.ThreadingHTTPServer):
@@ -271,6 +275,18 @@ def без_анимаций_и_без_скриптов(s):
     fill_order(p); p.click('#orderForm [type=submit]'); p.wait_for_selector('#done')
     if s.phone: p.click('#burger'); assert p.locator('#mmenu').is_visible(); p.click('#burger'); assert p.locator('#mmenu').is_hidden()
     p = s.open(java_script_enabled=False); assert p.locator('#orderForm [type=submit]').is_visible() and p.locator('#services h2').is_visible()
+
+@test
+def формы_выключены(s):
+    if 'class="bez-form"' not in (ROOT / 'index.html').read_text('utf-8'): return
+    p = s.open('index.html')
+    for sel in ['form', '#quiz', '[href="#quiz"]', '.s-formoy', 'input']: assert not p.locator(sel).filter(visible=True).count(), 'видно ' + sel
+    p.locator('.hero .btn').first.click(); landed(p, '#order')
+    assert p.locator('#order a[href^="mailto:lotos-2010@list.ru"]').is_visible() and p.locator('#order a[href^="tel:"]').is_visible()
+    p.locator('.svc').first.click(); p.wait_for_timeout(500); assert not p.locator('[href="#quiz"]').filter(visible=True).count()
+    p.locator('#svcpage [data-order]').first.click(); landed(p, '#order'); walk(p); no_overflow(p)
+    p.evaluate("document.querySelector('#formBox').scrollIntoView({block:'center'})"); p.wait_for_timeout(300)
+    if os.environ.get('SHOT'): p.screenshot(path=os.environ['SHOT'])
 
 @test
 def случайные_нажатия(s):
